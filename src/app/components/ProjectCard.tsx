@@ -1,49 +1,38 @@
-import React from "react";
-import Card from "react-bootstrap/Card";
-import "../deps/css/projets.css"
-import {Col, Image} from "react-bootstrap";
-import WIP from "../deps/images/WIP.png";
-import {IconDefinition} from "@fortawesome/free-brands-svg-icons";
-import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {Link} from "react-router-dom";
+import type {ReactNode} from "react";
 import {useTranslation} from "react-i18next";
+import {Link} from "react-router-dom";
+import type {Project} from "../data/site";
+import {list} from "./Common";
 
-interface ProjectCardProps {
-    image?: string;
-    link?: string;
-    title?: string;
-    description?: string;
-    icon?: IconDefinition;
-    targetBlank?: boolean;
-}
-
-export default function ProjectCard({image, link, title, description, icon, targetBlank = false}: ProjectCardProps) {
+export function ProjectCard({project}: { project: Project }) {
     const {t} = useTranslation();
-    title = title ?? t("projets_default_title");
-    description = description ?? t("projets_default_description");
-    image = image ?? WIP;
+    const key = `projects.items.${project.id}`;
+    const external = !project.path;
+    const body: ReactNode = (
+        <>
+            <div className="cz-card-img">
+                <img alt="" loading="lazy" src={project.img}/>
+                {project.award ? <span className="cz-award">{t(`${key}.award`)}</span> : null}
+            </div>
+            <div className="cz-card-body">
+                <div className="cz-card-top">
+                    <h3 className="cz-card-t">{t(`${key}.title`)}</h3>
+                    <span aria-hidden="true" className="cz-card-go">{external ? "↗" : "→"}</span>
+                </div>
+                <div className="cz-tags">
+                    {list(t, `${key}.tags`).map((tag) => <i key={tag}>{tag}</i>)}
+                </div>
+                <p className="cz-card-p">{t(`${key}.text`)}</p>
+            </div>
+            <span aria-hidden="true" className="cz-halo"/>
+        </>
+    );
 
     return (
-        <Col sm="12" md="12" lg="6" className="mb-5">
-            <Card className="project-card glow-on-hover">
-                <Link to={link ?? ""} target={targetBlank ? "_blank" : "_self"} rel="noopener noreferrer">
-                    <Card.Body className="p-0">
-                        {icon &&
-                            <div className="icon-container">
-                                <FontAwesomeIcon icon={icon}/>
-                            </div>}
-                        <Image src={image} alt={title} className="project-img"/>
-                        <div className="image-overlay">
-                            <h4>{title}</h4>
-                            <p>{description}</p>
-                        </div>
-                    </Card.Body>
-                </Link>
-            </Card>
-            <div className="mt-4 mobile">
-                <h4 className="mb-2">{title}</h4>
-                <p>{description}</p>
-            </div>
-        </Col>
+        <article className="cz-card cz-tilt" data-rv="zoom">
+            {project.path
+                ? <Link className="cz-card-a" to={project.path}>{body}</Link>
+                : <a className="cz-card-a" href={project.url} rel="noopener noreferrer" target="_blank">{body}</a>}
+        </article>
     );
-};
+}

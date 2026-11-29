@@ -1,136 +1,185 @@
-import React, {useState} from "react";
-import {APP_NAME} from "../constants/Global";
-import Form from "react-bootstrap/Form";
-import Button from "react-bootstrap/Button";
-import {FontAwesomeIcon} from "@fortawesome/react-fontawesome";
-import {faFacebook, faGithub, faInstagram} from "@fortawesome/free-brands-svg-icons";
+import {type ChangeEvent, type FormEvent, useEffect, useRef, useState} from "react";
 import {useTranslation} from "react-i18next";
-import {Page} from "../components/Page";
+import {useApp} from "../AppContext";
+import {PageHead} from "../components/Common";
+import {CONTACT_ENDPOINT, MESSAGE_MAX, SITE, SOCIALS} from "../data/site";
 
-interface Email {
-    name: string;
-    address: string;
-    subject: string;
-    message: string;
+type FieldId = "name" | "email" | "subject" | "message";
+type Status = "idle" | "sending" | "sent" | "failed";
+
+const FIELDS: FieldId[] = ["name", "email", "subject", "message"];
+const EMAIL = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
+const EMPTY: Record<FieldId, string> = {name: "", email: "", subject: "", message: ""};
+
+function isValid(id: FieldId, value: string): boolean {
+    const text = value.trim();
+    if (!text) {
+        return false;
+    }
+    if (id === "email") {
+        return EMAIL.test(text);
+    }
+    return id !== "message" || text.length <= MESSAGE_MAX;
 }
 
-export default function Contact() {
+export function Contact() {
     const {t} = useTranslation();
-    const [validated, setValidated] = useState(false);
-    const [email, setEmail] = useState<Email>({
-        name: "",
-        address: "",
-        subject: "",
-        message: "",
-    });
-    const [error, setError] = useState("");
-    document.title = t("contact_title") + " - " + APP_NAME;
+    const {sky, reduced} = useApp();
+    const [values, setValues] = useState(EMPTY);
+    const [bad, setBad] = useState<FieldId[]>([]);
+    const [status, setStatus] = useState<Status>("idle");
+    const formRef = useRef<HTMLFormElement>(null);
+    const sendRef = useRef<HTMLButtonElement>(null);
+    const okRef = useRef<HTMLDivElement>(null);
 
-    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>): Promise<void> => {
-        const form: EventTarget & HTMLFormElement = event.currentTarget;
-        let isValid: boolean = form.checkValidity();
+    useEffect(() => {
+        if (status === "sent") {
+            okRef.current?.focus();
+        }
+    }, [status]);
 
-        event.preventDefault();
-        event.stopPropagation();
+    const onChange = (id: FieldId) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
+        const value = e.target.value;
+        setValues((current) => ({...current, [id]: value}));
+        setBad((current) => current.filter((field) => field !== id || !isValid(id, value)));
+    };
 
-        setValidated(true);
-
-        if (isValid) {
-            try {
-                const response = await fetch("https://formspree.io/f/mgvoeeoe", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                        name: email.name,
-                        email: email.address,
-                        subject: email.subject,
-                        message: email.message,
-                    }),
-                });
-
-                if (response.ok) {
-                    setEmail({
-                        name: "",
-                        address: "",
-                        subject: "",
-                        message: ""
-                    });
-                } else {
-                    setError(t("contact_error_text"));
-                }
-            } catch {
-                setError(t("contact_error_text"));
+    const send = async (): Promise<void> => {
+        try {
+            const response = await fetch(CONTACT_ENDPOINT, {
+                method: "POST",
+                headers: {"Content-Type": "application/json", Accept: "application/json"},
+                body: JSON.stringify({
+                    name: values.name.trim(),
+                    email: values.email.trim(),
+                    subject: values.subject.trim(),
+                    message: values.message.trim(),
+                }),
+            });
+            if (!response.ok) {
+                setStatus("failed");
+                return;
             }
+            setValues(EMPTY);
+            setStatus("sent");
+        } catch (_error) {
+            setStatus("failed");
         }
     };
 
-    const handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
-        const { name, value } = event.target;
-        setEmail(prev => ({
-            ...prev,
-            [name]: value,
-        }));
+    const onSubmit = (e: FormEvent<HTMLFormElement>): void => {
+        e.preventDefault();
+        if (status === "sending") {
+            return;
+        }
+        const invalid = FIELDS.filter((id) => !isValid(id, values[id]));
+        setBad(invalid);
+        if (invalid.length) {
+            formRef.current?.querySelector<HTMLElement>(`#contact-${invalid[0]}`)?.focus();
+            return;
+        }
+        setStatus("sending");
+        const button = sendRef.current?.getBoundingClientRect();
+        if (button && !reduced) {
+            sky?.launch(button.left + button.width / 2, button.top + button.height / 2);
+        }
+        void send();
     };
 
     return (
-        <Page title={t("contact_title")}>
-            <Form noValidate validated={validated} onSubmit={handleSubmit} data-error={error}>
-                <Form.Group className="my-4" controlId="formName">
-                    <Form.Label>{t("contact_name_label")}</Form.Label>
-                    <Form.Control type="text" name="name"
-                                  placeholder={t("contact_name_placeholder")} required
-                                  onChange={handleChange}/>
-                    <Form.Control.Feedback type="invalid" id="invalidEmail">
-                        {t("contact_invalid_name")}
-                    </Form.Control.Feedback>
-                </Form.Group>
-                <Form.Group className="my-4" controlId="formAddress">
-                    <Form.Label>{t("contact_email_label")}</Form.Label>
-                    <Form.Control type="email" name="address"
-                                  placeholder={t("contact_email_placeholder")} required
-                                  pattern="^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$"
-                                  onChange={handleChange}/>
-                    <Form.Control.Feedback type="invalid" id="invalidAddress">
-                        {t("contact_invalid_email")}
-                    </Form.Control.Feedback>
-                </Form.Group>
-
-                <Form.Group className="my-4" controlId="formSubject">
-                    <Form.Label>{t("contact_subject_label")}</Form.Label>
-                    <Form.Control type="text" name="subject"
-                                  placeholder={t("contact_subject_placeholder")} required
-                                  onChange={handleChange}/>
-                    <Form.Control.Feedback type="invalid" id="invalidSubject">
-                        {t("contact_invalid_subject")}
-                    </Form.Control.Feedback>
-                </Form.Group>
-                <Form.Group className="my-4" controlId="formMessage">
-                    <Form.Label>{t("contact_message_label")}</Form.Label>
-                    <Form.Control as="textarea" rows={4} minLength={1} maxLength={750} name="message"
-                                  placeholder={t("contact_message_placeholder")} required
-                                  onChange={handleChange}/>
-                    <Form.Control.Feedback type="invalid" id="invalidContact">
-                        {t("contact_invalid_message")}
-                    </Form.Control.Feedback>
-                </Form.Group>
-                <Button className="my-4" variant="primary" type="submit">
-                    {t("contact_send_button")}
-                </Button>
-                <div className="text-center">
-                    {error ?? <p className="text-danger">{error}</p>}
+        <>
+            <PageHead eyebrow={t("contact.eyebrow", {count: SOCIALS.length})} title={t("contact.title")}/>
+            <div className="cz-contact">
+                <div className="cz-rvw" data-rv="">
+                    {status === "sent" ? (
+                        <div className="cz-ok" ref={okRef} tabIndex={-1}>
+                            <p className="cz-eyebrow">{t("contact.sentEyebrow")}</p>
+                            <h2>{t("contact.success")}</h2>
+                            <button className="cz-btn" type="button" onClick={() => setStatus("idle")}>
+                                {t("contact.again")}
+                            </button>
+                        </div>
+                    ) : (
+                        <form className={status === "sending" ? "cz-form cz-sending" : "cz-form"} noValidate
+                              ref={formRef} onSubmit={onSubmit}>
+                            {FIELDS.map((id) => {
+                                const invalid = bad.includes(id);
+                                const shared = {
+                                    "aria-describedby": `contact-${id}-error`,
+                                    "aria-invalid": invalid,
+                                    id: `contact-${id}`,
+                                    name: id,
+                                    onChange: onChange(id),
+                                    placeholder: t(`contact.fields.${id}.placeholder`),
+                                    value: values[id],
+                                };
+                                return (
+                                    <div className={invalid ? "cz-field cz-bad" : "cz-field"} key={id}>
+                                        <label htmlFor={`contact-${id}`}>
+                                            {t(`contact.fields.${id}.label`)}
+                                            {id === "message"
+                                                ? <small>{values.message.length} / {MESSAGE_MAX}</small>
+                                                : null}
+                                        </label>
+                                        {id === "message"
+                                            ? <textarea {...shared} maxLength={MESSAGE_MAX} rows={5}/>
+                                            : <input {...shared} autoComplete={id === "subject" ? "off" : id}
+                                                     type={id === "email" ? "email" : "text"}/>}
+                                        <span className="cz-fline"/>
+                                        <span aria-live="polite" className="cz-err" id={`contact-${id}-error`}>
+                                            {invalid ? t(`contact.fields.${id}.error`) : ""}
+                                        </span>
+                                    </div>
+                                );
+                            })}
+                            <button className="cz-btn cz-btn-main cz-send" disabled={status === "sending"}
+                                    ref={sendRef} type="submit">
+                                <i/><i/><i/>
+                                <span>{status === "sending" ? t("contact.sending") : t("contact.send")}</span>
+                            </button>
+                            {status === "failed"
+                                ? <p className="cz-form-error" role="alert">{t("contact.failure")}</p>
+                                : null}
+                        </form>
+                    )}
                 </div>
-            </Form>
-
-            <div className="mt-4">
-                <a href="https://www.facebook.com/william.blanchetlafreniere/" className="me-3">
-                    <FontAwesomeIcon icon={faFacebook} size="2x" color="#dee2e6"/></a>
-                <a href="https://github.com/VillyGH" className="me-3">
-                    <FontAwesomeIcon icon={faGithub} size="2x" color="#dee2e6"/></a>
-                <a href="https://www.instagram.com/william_blanchet_lafreniere/" className="me-3">
-                    <FontAwesomeIcon icon={faInstagram} size="2x" color="#dee2e6"/></a>
+                <aside className="cz-side">
+                    <div className="cz-rvw" data-rv="right">
+                        <dl className="cz-info">
+                            <div>
+                                <dt>{t("contact.base")}</dt>
+                                <dd>{t("site.place")}</dd>
+                            </div>
+                            <div>
+                                <dt>{t("contact.languages")}</dt>
+                                <dd>
+                                    {t("contact.french")} <small>{t("contact.frenchLevel")}</small>
+                                    <br/>
+                                    {t("contact.english")} <small>{t("contact.englishLevel")}</small>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>{t("contact.site")}</dt>
+                                <dd>{SITE}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <div className="cz-socials">
+                        {SOCIALS.map((social) => (
+                            <div className="cz-rvw" data-rv="right" key={social.name}>
+                                <a className="cz-social" href={social.url} rel="noopener noreferrer" target="_blank">
+                                    <em>{social.short}</em>
+                                    <div>
+                                        <b>{social.name}</b>
+                                        <span>{social.handle}</span>
+                                    </div>
+                                    <i aria-hidden="true">↗</i>
+                                </a>
+                            </div>
+                        ))}
+                    </div>
+                </aside>
             </div>
-        </Page>
+        </>
     );
 }

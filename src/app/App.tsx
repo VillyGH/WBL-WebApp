@@ -1,0 +1,174 @@
+import {type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
+import {useTranslation} from "react-i18next";
+import {useLocation} from "react-router-dom";
+import {AppContext, type AppState} from "./AppContext";
+import {Footer} from "./components/Footer";
+import {NavBar} from "./components/NavBar";
+import {pageFromPath} from "./data/site";
+import {usePageMotion} from "./hooks/usePageMotion";
+import {About} from "./pages/About";
+import {Contact} from "./pages/Contact";
+import {Experience} from "./pages/Experience";
+import {Groups} from "./pages/Groups";
+import {Home} from "./pages/Home";
+import {NotFound} from "./pages/NotFound";
+import {FactionWar, FlapEEG, PepsReservationBot} from "./pages/ProjectDetails";
+import {Projects} from "./pages/Projects";
+import {Studies} from "./pages/Studies";
+import type {PageId} from "./sky/constellations";
+import {type Mode, SkyEngine} from "./sky/SkyEngine";
+
+type Phase = "idle" | "out" | "pre";
+
+const MODE_KEY = "wbl-mode";
+const OUT_MS = 430;
+
+const PAGES: Record<PageId, () => ReactNode> = {
+    accueil: Home,
+    projets: Projects,
+    flapeeg: FlapEEG,
+    factionwar: FactionWar,
+    peps: PepsReservationBot,
+    experience: Experience,
+    etudes: Studies,
+    groupes: Groups,
+    contact: Contact,
+    apropos: About,
+    introuvable: NotFound,
+};
+
+function initialMode(): Mode {
+    try {
+        const stored = window.localStorage.getItem(MODE_KEY);
+        if (stored === "dark" || stored === "light") {
+            return stored;
+        }
+    } catch (_error) {
+        return "dark";
+    }
+    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
+
+export function App() {
+    const location = useLocation();
+    const {t, i18n} = useTranslation();
+    const reduced = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+    const [mode, setMode] = useState<Mode>(initialMode);
+    const [shown, setShown] = useState(location.pathname);
+    const [phase, setPhase] = useState<Phase>("pre");
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [scrolled, setScrolled] = useState(false);
+    const [sky, setSky] = useState<SkyEngine | null>(null);
+    const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
+    const rootRef = useRef<HTMLDivElement>(null);
+    const nebulaRef = useRef<HTMLCanvasElement>(null);
+    const starsRef = useRef<HTMLCanvasElement>(null);
+    const pageRef = useRef<HTMLDivElement>(null);
+    const progressRef = useRef<HTMLDivElement>(null);
+    const modeRef = useRef(mode);
+    const page = pageFromPath(shown);
+    const label = t(`pages.${page}`);
+    const Page = PAGES[page];
+
+    useEffect(() => {
+        const root = rootRef.current;
+        const nebula = nebulaRef.current;
+        const stars = starsRef.current;
+        if (!root || !nebula || !stars || !scroller) {
+            return;
+        }
+        const engine = new SkyEngine({root, nebula, stars, scroller, reduced, mode: modeRef.current});
+        setSky(engine);
+        return () => {
+            engine.destroy();
+            setSky(null);
+        };
+    }, [scroller, reduced]);
+
+    useEffect(() => {
+        if (location.pathname === shown) {
+            return;
+        }
+        setMenuOpen(false);
+        if (reduced) {
+            setShown(location.pathname);
+            return;
+        }
+        setPhase("out");
+        sky?.setWarp(1);
+        const timer = window.setTimeout(() => {
+            sky?.setWarp(0);
+            setPhase("pre");
+            setShown(location.pathname);
+        }, OUT_MS);
+        return () => {
+            window.clearTimeout(timer);
+            sky?.setWarp(0);
+        };
+    }, [location.pathname, shown, reduced, sky]);
+
+    useLayoutEffect(() => {
+        if (scroller) {
+            scroller.scrollTop = 0;
+        }
+        sky?.setPage(page, "");
+        const frame = requestAnimationFrame(() => setPhase("idle"));
+        return () => cancelAnimationFrame(frame);
+    }, [page, shown, sky, scroller]);
+
+    useEffect(() => {
+        sky?.setLabel(label);
+    }, [sky, label, page]);
+
+    useEffect(() => {
+        modeRef.current = mode;
+        sky?.setMode(mode);
+        try {
+            window.localStorage.setItem(MODE_KEY, mode);
+        } catch (_error) {
+            return;
+        }
+    }, [sky, mode]);
+
+    useEffect(() => {
+        document.documentElement.lang = i18n.resolvedLanguage ?? "fr";
+    }, [i18n.resolvedLanguage]);
+
+    useEffect(() => {
+        const onKey = (e: KeyboardEvent): void => {
+            if (e.key === "Escape") {
+                setMenuOpen(false);
+            }
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, []);
+
+    const onScrolled = useCallback((value: boolean) => setScrolled(value), []);
+    usePageMotion({root: rootRef, scroller, page: pageRef, progress: progressRef, reduced, pageKey: shown, onScrolled});
+
+    const state = useMemo<AppState>(() => ({sky, scroller, reduced, mode, page}), [sky, scroller, reduced, mode, page]);
+    const rootClass = ["cz-root", reduced ? "cz-reduced" : "", menuOpen ? "cz-menu-open" : ""].filter(Boolean).join(" ");
+    const pageClass = phase === "idle" ? "cz-page" : `cz-page cz-${phase}`;
+
+    return (
+        <AppContext.Provider value={state}>
+            <div className={rootClass} data-mode={mode} ref={rootRef}>
+                <div aria-hidden="true" className="cz-sky">
+                    <canvas className="cz-neb" ref={nebulaRef}/>
+                    <canvas className="cz-stars" ref={starsRef}/>
+                </div>
+                <div className="cz-scroll" ref={setScroller}>
+                    <main className="cz-main">
+                        <div className={pageClass} data-page={page} key={shown} ref={pageRef}>
+                            <Page/>
+                        </div>
+                    </main>
+                    <Footer/>
+                </div>
+                <NavBar menuOpen={menuOpen} onMenu={setMenuOpen} onMode={setMode} scrolled={scrolled}/>
+                <div aria-hidden="true" className="cz-progress" ref={progressRef}><i/></div>
+            </div>
+        </AppContext.Provider>
+    );
+}

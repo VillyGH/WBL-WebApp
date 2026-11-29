@@ -1,41 +1,27 @@
 {
   "compilerOptions": {
-    "outDir": "/build",
+    "target": "es2022",
     "module": "esnext",
-    "target": "esnext",
+    "moduleResolution": "bundler",
     "lib": [
       "dom",
       "dom.iterable",
-      "esnext",
-      "es2017",
-      "es2020",
-      "es2021"
+      "es2022"
     ],
-    "allowJs": true,
+    "types": [
+      "vite/client"
+    ],
     "skipLibCheck": true,
-    "esModuleInterop": true,
-    "allowSyntheticDefaultImports": true,
     "strict": true,
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "noEmit": false,
-    "noImplicitAny": false,
+    "noEmit": true,
     "jsx": "react-jsx"
   },
   "include": [
     "src",
-    "src/index.d.ts",
-    "src/*",
-    "src/**/*.jsx",
-    "src/**/*.tsx",
-    "src/*.jsx",
-    "src/*.tsx",
-    "src/*.ts",
-    "src/*.cjs"
-  ],
-  "exclude": [
-    "./build/**/*"
+    "vite.config.ts"
   ]
 }

@@ -1,17 +1,15 @@
 # WBL Web App
 
-![accueil.png](accueil.png)
-
 ## Description
 
 La WBL Web App est une application web personnelle de William Blanchet Lafrenière. Elle regroupe ses projets
-informatiques et offre des informations sur son parcours professionnel et ses références.
+informatiques et offre des informations sur son parcours professionnel et scolaire.
 
 ## Fonctionnalités
 
 - Explorez les projets informatiques de William Blanchet Lafrenière.
 - Découvrez son expérience professionnelle.
-- Consultez les références utilisées pour ses projets.
+- Consultez ses études, ses équipes et ses clubs.
 - Contactez-moi pour toute question, commentaire ou demande de renseignements.
 
 ## Installation
@@ -46,12 +44,10 @@ npm run dev
 ## Technologies utilisées
 
 - [React](https://reactjs.org/)
-- [Next.js](https://nextjs.org/)
+- [Vite](https://vite.dev/)
 - [React Router](https://reactrouter.com/)
 - [TypeScript](https://www.typescriptlang.org/)
-- [Bootstrap](https://getbootstrap.com/)
-- [Particules animées](https://github.com/matteobruni/tsparticles)
-- [FontAwesome](https://fontawesome.com/)
+- [i18next](https://www.i18next.com/)
 
 ## Auteur
 
@@ -63,18 +59,16 @@ Ne pas reproduire et/ou distribuer ce projet sans l'autorisation de l'auteur.
 
 # WBL Web App
 
-![accueil.png](accueil.png)
-
 ## Description
 
 The WBL Web App is a personal web application by William Blanchet Lafrenière. It showcases his computer projects and
-provides information about his professional journey and references.
+provides information about his professional and academic journey.
 
 ## Features
 
 - Explore William Blanchet Lafrenière's computer projects.
 - Discover his professional experiences.
-- Review the references used for his projects.
+- Review his education, teams and clubs.
 - Contact William for any questions or inquiries.
 
 ## Installation
@@ -108,12 +102,10 @@ npm run dev
 ## Technologies Used
 
 - [React](https://reactjs.org/)
-- [Next.js](https://nextjs.org/)
+- [Vite](https://vite.dev/)
 - [React Router](https://reactrouter.com/)
 - [TypeScript](https://www.typescriptlang.org/)
-- [Bootstrap](https://getbootstrap.com/)
-- [Animated Particles](https://github.com/matteobruni/tsparticles)
-- [FontAwesome](https://fontawesome.com/)
+- [i18next](https://www.i18next.com/)
 
 ## Author
 

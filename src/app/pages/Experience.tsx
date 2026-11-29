@@ -1,85 +1,63 @@
-import React from "react";
-import {APP_NAME} from "../constants/Global";
-import RQ from "../deps/images/RQ.jpg";
-import RAMQ from "../deps/images/RAMQ.jpg";
-import CNESST from "../deps/images/CNESST.png";
-import COVEO from "../deps/images/COVEO.png";
-import COVEO_BLANC from "../deps/images/COVEO_BLANC.png";
-import {Col, Image, Row} from "react-bootstrap";
-import "../deps/css/experience.css";
+import {useRef} from "react";
 import {useTranslation} from "react-i18next";
-import {Page} from "../components/Page";
-import {appIsDarkMode} from "../core/Application";
+import {vars} from "../AppContext";
+import {list, LogoPlate, PageHead} from "../components/Common";
+import {EXPERIENCES} from "../data/site";
+import {useTrack} from "../hooks/useTrack";
 
-export default function Experience() {
+export function Experience() {
     const {t} = useTranslation();
-    document.title = t("experience") + " - " + APP_NAME;
+    const boxRef = useRef<HTMLDivElement>(null);
+    const years = EXPERIENCES.flatMap((experience) => experience.years);
+    useTrack(boxRef, false);
 
     return (
-        <Page title={t("experience")}>
-            <Row className="my-4">
-                <Col xl={6} xxl={5}>
-                    <Image className="img-responsive" src={appIsDarkMode() ? COVEO_BLANC : COVEO}
-                           alt={t("experience_coveo_alt")}/>
-                </Col>
-                <Col xl={6} xxl={7}>
-                    <h3>{t("experience_coveo_title")}</h3>
-                    <p>{t("experience_coveo_period")}</p>
-                    <p>{t("experience_tasks")}</p>
-                    <ul>
-                        {(t("experience_coveo_tasks", {returnObjects: true}) as string[]).map((task: string, index: number) => (
-                            <li key={index}>{task}</li>
-                        ))}
-                    </ul>
-                </Col>
-            </Row>
-            <Row className="my-4">
-                <Col xl={6} xxl={5}>
-                    <Image className="img-responsive" src={RAMQ} alt={t("experience_ramq_alt")}/>
-                </Col>
-                <Col xl={6} xxl={7}>
-                    <h3>{t("experience_ramq_title")}</h3>
-                    <p>{t("experience_ramq_period")}</p>
-                    <p>{t("experience_ramq_mention")}</p>
-                    <p>{t("experience_tasks")}</p>
-                    <ul>
-                        {(t("experience_ramq_tasks", {returnObjects: true}) as string[]).map((task: string, index: number) => (
-                            <li key={index}>{task}</li>
-                        ))}
-                    </ul>
-                </Col>
-            </Row>
-            <Row className="my-4">
-                <Col xl={6} xxl={5}>
-                    <Image className="img-responsive" src={RQ} alt={t("experience_rq_alt")}/>
-                </Col>
-                <Col xl={6} xxl={7}>
-                    <h3>{t("experience_rq_title")}</h3>
-                    <p>{t("experience_rq_period")}</p>
-                    <p>{t("experience_tasks")}</p>
-                    <ul>
-                        {(t("experience_rq_tasks", {returnObjects: true}) as string[]).map((task: string, index: number) => (
-                            <li key={index}>{task}</li>
-                        ))}
-                    </ul>
-                </Col>
-            </Row>
-            <Row className="my-4">
-                <Col xl={6} xxl={5}>
-                    <Image className="img-responsive" fluid src={CNESST}
-                           alt={t("experience_cnesst_alt")}/>
-                </Col>
-                <Col xl={6} xxl={7}>
-                    <h3>{t("experience_cnesst_title")}</h3>
-                    <p>{t("experience_cnesst_period")}</p>
-                    <p>{t("experience_tasks")}</p>
-                    <ul>
-                        {(t("experience_cnesst_tasks", {returnObjects: true}) as string[]).map((task: string, index: number) => (
-                            <li key={index}>{task}</li>
-                        ))}
-                    </ul>
-                </Col>
-            </Row>
-        </Page>
+        <>
+            <PageHead
+                eyebrow={t("experience.eyebrow", {
+                    count: EXPERIENCES.length,
+                    from: Math.min(...years),
+                    to: Math.max(...years),
+                })}
+                title={t("experience.title")}/>
+            <div className="cz-traj" ref={boxRef}>
+                <svg aria-hidden="true" className="cz-traj-svg">
+                    <path className="cz-traj-ghost"/>
+                    <path className="cz-traj-line"/>
+                </svg>
+                <span aria-hidden="true" className="cz-ship"/>
+                {EXPERIENCES.map((experience, i) => {
+                    const key = `experience.items.${experience.id}`;
+                    return (
+                        <article className={i % 2 ? "cz-stop cz-r" : "cz-stop cz-l"} data-stop="" key={experience.id}>
+                            <span aria-hidden="true" className="cz-node" data-node=""/>
+                            <p aria-hidden="true" className="cz-years">{experience.years.join(" · ")}</p>
+                            <div className="cz-stop-card" data-rv={i % 2 ? "right" : "left"}>
+                                {experience.logo
+                                    ? <LogoPlate alt={experience.org} className="cz-stop-media" img={experience.img}
+                                                 imgDark={experience.imgDark}/>
+                                    : (
+                                        <div className="cz-stop-media">
+                                            <img alt={experience.org} loading="lazy" src={experience.img}/>
+                                        </div>
+                                    )}
+                                <p className="cz-role">{t(`${key}.role`)}</p>
+                                <h2>{experience.org}</h2>
+                                <p className="cz-period">{t(`${key}.period`)}</p>
+                                <p className="cz-team">{t(`${key}.meta`)}</p>
+                                {experience.current ? <span className="cz-now">{t("experience.current")}</span> : null}
+                                {experience.mention ? <span className="cz-award">{t(`${key}.mention`)}</span> : null}
+                                <p className="cz-tasks-t">{t("experience.tasks")}</p>
+                                <ul className="cz-tasks">
+                                    {list(t, `${key}.tasks`).map((task, j) => (
+                                        <li key={task} style={vars({"--i": j})}>{task}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </article>
+                    );
+                })}
+            </div>
+        </>
     );
 }

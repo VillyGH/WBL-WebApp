@@ -1,0 +1,87 @@
+import {useLayoutEffect, useRef} from "react";
+import {useTranslation} from "react-i18next";
+import {useApp} from "../AppContext";
+import {LOGO, NAV_PAGES, PARENTS} from "../data/site";
+import type {Mode} from "../sky/SkyEngine";
+import {Go} from "./Common";
+
+interface NavBarProps {
+    scrolled: boolean;
+    menuOpen: boolean;
+    onMenu: (open: boolean) => void;
+    onMode: (mode: Mode) => void;
+}
+
+export function NavBar({scrolled, menuOpen, onMenu, onMode}: NavBarProps) {
+    const {t, i18n} = useTranslation();
+    const {mode, page} = useApp();
+    const linksRef = useRef<HTMLElement>(null);
+    const active = PARENTS[page] ?? page;
+    const language = i18n.resolvedLanguage ?? "fr";
+
+    useLayoutEffect(() => {
+        const links = linksRef.current;
+        if (!links) {
+            return;
+        }
+        const place = (): void => {
+            const found = links.querySelector<HTMLElement>("a[aria-current='page']");
+            if (found) {
+                links.style.setProperty("--sx", `${found.offsetLeft + found.offsetWidth / 2}px`);
+                links.style.setProperty("--so", "1");
+            } else {
+                links.style.setProperty("--so", "0");
+            }
+        };
+        place();
+        const observer = new ResizeObserver(place);
+        observer.observe(links);
+        void document.fonts.ready.then(place);
+        return () => observer.disconnect();
+    }, [active, language]);
+
+    return (
+        <>
+            <div aria-label={t("nav.menu")} className="cz-menu">
+                <Go current={page === "accueil"} index={0} page="accueil">{t("nav.home")}</Go>
+                {NAV_PAGES.map((id, i) => (
+                    <Go current={active === id} index={i + 1} key={id} page={id}>{t(`pages.${id}`)}</Go>
+                ))}
+            </div>
+            <header className={scrolled ? "cz-nav cz-scrolled" : "cz-nav"}>
+                <Go className="cz-brand" label={t("nav.homeLabel")} page="accueil">
+                    <img alt="" className="cz-on-dark" src={LOGO.onDark}/>
+                    <img alt="" className="cz-on-light" src={LOGO.onLight}/>
+                </Go>
+                <nav aria-label={t("nav.main")} className="cz-links" ref={linksRef}>
+                    {NAV_PAGES.map((id) => (
+                        <Go current={active === id} key={id} page={id}>{t(`pages.${id}`)}</Go>
+                    ))}
+                    <span aria-hidden="true" className="cz-nav-star"/>
+                </nav>
+                <div className="cz-tools">
+                    <button aria-label={t("nav.lang")} className="cz-tool cz-lang" title={t("nav.lang")} type="button"
+                            onClick={() => void i18n.changeLanguage(language === "fr" ? "en" : "fr")}>
+                        {t("nav.langShort")}
+                    </button>
+                    <button aria-label={t("nav.mode")} className="cz-tool cz-mode" title={t("nav.mode")} type="button"
+                            onClick={() => onMode(mode === "dark" ? "light" : "dark")}>
+                        <svg aria-hidden="true" className="cz-on-dark" fill="none" stroke="currentColor"
+                             strokeLinecap="round" strokeWidth="1.6" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>
+                        </svg>
+                        <svg aria-hidden="true" className="cz-on-light" fill="none" stroke="currentColor"
+                             strokeLinejoin="round" strokeWidth="1.6" viewBox="0 0 24 24">
+                            <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>
+                        </svg>
+                    </button>
+                    <button aria-expanded={menuOpen} aria-label={t("nav.menu")} className="cz-tool cz-burger"
+                            type="button" onClick={() => onMenu(!menuOpen)}>
+                        <i/><i/>
+                    </button>
+                </div>
+            </header>
+        </>
+    );
+}

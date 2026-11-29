@@ -1,0 +1,261 @@
+{
+  "site": {
+    "footer": "Site créé par William Blanchet Lafrenière. Ne pas reproduire",
+    "coords": "Québec · 46°48′N 71°12′O",
+    "place": "Québec (QC)",
+    "domains": ["Web", "Mobile", "Jeux vidéo", "Intelligence artificielle"]
+  },
+  "nav": {
+    "main": "Navigation principale",
+    "menu": "Menu",
+    "home": "Accueil",
+    "homeLabel": "Accueil — William Blanchet Lafrenière",
+    "mode": "Basculer entre le mode sombre et le mode clair",
+    "lang": "English version",
+    "langShort": "EN"
+  },
+  "pages": {
+    "accueil": "Accueil",
+    "projets": "Projets",
+    "flapeeg": "Projet FlapEEG",
+    "factionwar": "Projet FactionWar",
+    "peps": "Projet PepsReservationBot",
+    "experience": "Expérience",
+    "etudes": "Études",
+    "groupes": "Groupes",
+    "contact": "Contact",
+    "apropos": "À propos",
+    "introuvable": "404"
+  },
+  "home": {
+    "eyebrow": "Développeur full stack · Québec",
+    "intro": "Développeur full stack polyvalent, ayant contribué à la conception, au développement et à la modernisation de solutions logicielles dans divers environnements. Axé sur l'innovation, la résolution de problèmes complexes et l'amélioration continue, avec un intérêt marqué pour les nouvelles technologies et l'optimisation des processus de développement.",
+    "explore": "Voir les projets",
+    "contact": "Me contacter",
+    "scroll": "Défiler",
+    "githubTitle": "Activité GitHub",
+    "skillsTitle": "Compétences",
+    "featTitle": "Projets en vedette",
+    "allProjects": "Les {{count}} projets",
+    "awardsTitle": "Distinctions",
+    "mapTitle": "Parcours",
+    "doorExperience": "{{count}} postes · {{from}} → {{to}}",
+    "doorGroups": "{{count}} équipes et clubs",
+    "doorAbout": "Mon parcours en informatique, de 2015 à aujourd'hui.",
+    "doorAboutMeta": "{{count}} étapes",
+    "ctaTitle": "Me joindre",
+    "ctaText": "Pour une offre d'emploi, un mandat ou une question sur un projet, écrivez-moi au moyen du formulaire de contact.",
+    "ctaButton": "Me contacter"
+  },
+  "github": {
+    "contributions": "contributions",
+    "pullRequests": "pull requests",
+    "repos": "dépôts",
+    "years": "années d'activité",
+    "byYear": "Contributions par année",
+    "year": "Année",
+    "total": "Total",
+    "languages": "Langages",
+    "others": "Autres"
+  },
+  "skills": {
+    "web": {"title": "Développement Web", "items": ["React", "TypeScript", "JavaScript", "Node.js"]},
+    "data": {"title": "Backend et données", "items": ["SQL Server", "Java", "Spring"]},
+    "devops": {"title": "Qualité et DevOps", "items": ["Git", "GitHub Actions", "CI/CD", "Tests automatisés"]},
+    "ia": {"title": "Intelligence artificielle", "items": ["Orchestration d'agents IA", "Codex", "Claude"]}
+  },
+  "awards": {
+    "flapeeg": {"title": "Prix « Coup de cœur du public »", "text": "Projet FlapEEG, cocktail des projets du Club d'intelligence artificielle de l'Université Laval"},
+    "ramq": {"title": "Mention d'excellence", "text": "Stage d'été à la Régie de l'assurance maladie du Québec"},
+    "revolvair": {"title": "Prix « Meilleure application mobile »", "text": "Concours Revolvair, Cégep de Sainte-Foy"}
+  },
+  "projects": {
+    "title": "Projets",
+    "eyebrow": "{{count}} projets · {{awards}} distinctions",
+    "filterLabel": "Filtrer par domaine",
+    "filters": {"tous": "Tous", "web": "Web", "ia": "IA", "jeux": "Jeux", "mobile": "Mobile", "auto": "Automatisation"},
+    "back": "Tous les projets",
+    "visit": "Visiter le site",
+    "preview": "Aperçu de {{title}}",
+    "youtube": "Regarder sur YouTube",
+    "gameTitle": "Jeu FlapEEG",
+    "items": {
+      "peps": {"title": "PepsReservationBot", "tags": ["Automatisation", "Projet personnel"], "text": "Réservation automatisée de terrains au PEPS de l'Université Laval : l'application planifie la réservation d'un plateau de jeu à une plage horaire choisie d'avance."},
+      "ugram": {"title": "UGram", "tags": ["Web", "Réseau social"], "text": "Réseau social de partage de photos : suivre d'autres utilisateurs, aimer, commenter et partager des publications, puis découvrir du contenu selon ses intérêts."},
+      "ufood": {"title": "UFood", "tags": ["Web", "Restaurants"], "text": "Découvrir, noter et partager des restaurants par cuisine, prix et localisation, et s'abonner à d'autres utilisateurs pour suivre leurs recommandations."},
+      "utasks": {"title": "UTasks", "tags": ["Web", "Productivité"], "text": "Organisation des tâches en tableaux, listes et cartes : les cartes se déplacent, se réorganisent et se trient par priorité ou par échéance."},
+      "lolpickban": {"title": "LoL Pick and Ban UI", "tags": ["Interface", "E-sport"], "text": "Interface de diffusion pour la phase de sélection et de bannissement des champions de League of Legends, pensée pour les tournois 1v1, 2v2 et 3v3."},
+      "flapeeg": {"title": "FlapEEG", "tags": ["IA", "Jeu", "EEG"], "award": "Coup de cœur du public · 2025", "text": "Un Flappy Bird piloté par un électroencéphalogramme (EEG) grâce à l'intelligence artificielle, réalisé avec l'équipe FlapEEG du Club d'intelligence artificielle de l'Université Laval. Prix « Coup de cœur du public » au cocktail des projets du club en 2025."},
+      "battleship": {"title": "Battleship", "tags": ["OCaml", "Jeu"], "text": "Version modifiée de la bataille navale, programmée en OCaml, pour affronter l'ordinateur."},
+      "factionwar": {"title": "FactionWar", "tags": ["Simulation", "Java"], "award": "Finaliste — prix Yves-Roy", "text": "Simulation automatique de deux armées qui s'affrontent sur un champ de bataille. Finaliste du prix Yves-Roy, décerné à la meilleure application développée dans le cours IFT-2007."},
+      "revolvair": {"title": "Revolvair", "tags": ["Mobile", "Objets connectés"], "award": "Meilleure application mobile · 2022", "text": "Analyse de la qualité de l'air au Québec à partir des données de stations de mesure. Prix « Meilleure application mobile » du concours Revolvair au Cégep de Sainte-Foy en 2022."},
+      "taskmaster": {"title": "TaskMaster", "tags": ["Web", "Gestion d'horaire"], "text": "Solution complète de gestion des horaires de travail des employés, destinée aux entreprises."},
+      "faceflow": {"title": "FaceFlow", "tags": ["IA", "Recherche"], "text": "Projet de recherche en équipe sur la reconnaissance faciale : l'IA reconnaît un visage, en décèle les caractéristiques et les classe. Plus de 78 % de précision après deux jours d'entraînement sur une machine locale."},
+      "infinitecraft": {"title": "InfiniteCraft Bot", "tags": ["Automatisation"], "text": "Programme qui joue à InfiniteCraft automatiquement et indéfiniment."},
+      "gardien": {"title": "Gardien Legend", "tags": ["Jeu 2D", "Arcade"], "text": "Jeu de tir vertical en 2D de style arcade, avec collecte de bonus et combat de boss."},
+      "movieapp": {"title": "MovieApp", "tags": ["Application", "Cinéma"], "text": "Application de découverte de films et de séries : consulter les affiches et voter pour ses favoris."}
+    }
+  },
+  "details": {
+    "download": "Téléchargement",
+    "flapeeg": {
+      "title": "Projet FlapEEG",
+      "award": "Prix « Coup de cœur du public » — CIA ULaval, 2025",
+      "video": "Démo de FlapEEG",
+      "game": "Aperçu du jeu",
+      "file": "FlapEEG (Windows)"
+    },
+    "factionwar": {
+      "title": "Projet FactionWar",
+      "award": "Finaliste — prix Yves-Roy (IFT-2007)",
+      "settings": "Paramètres de Faction War",
+      "inGame": "Faction War en jeu",
+      "file": "FactionWar (equipe01.jar)"
+    },
+    "peps": {
+      "title": "Projet PepsReservationBot",
+      "video": "Démo de PepsReservationBot"
+    }
+  },
+  "experience": {
+    "title": "Expérience professionnelle",
+    "eyebrow": "{{count}} postes · {{from}} → {{to}}",
+    "current": "Poste actuel",
+    "tasks": "Réalisations",
+    "items": {
+      "d4a": {
+        "role": "Développeur full stack", "meta": "Québec", "period": "Été 2026 – présent",
+        "tasks": [
+          "Développement de fonctionnalités React/TypeScript et de traitements liés aux données dans des applications Web de suivi des opérations industrielles.",
+          "Conception et amélioration de formulaires, de tableaux de bord et d'interfaces de production, en tenant compte des règles métier.",
+          "Diagnostic d'anomalies, réalisation de correctifs et vérification des régressions dans les fonctionnalités connexes.",
+          "Conception de workflows multi-agents (Codex, Claude) pour structurer la planification, l'implémentation, la revue et la validation du code.",
+          "Automatisation de validations et amélioration de pipelines GitHub Actions pour fiabiliser l'intégration des changements."
+        ]
+      },
+      "coveo": {
+        "role": "Développeur logiciel", "meta": "Frontend Foundation, R&D · Québec", "period": "Été 2025",
+        "tasks": [
+          "Participation à la refonte de pages et de composants Web en React.",
+          "Réduction de la dette technique et contribution à l'adoption de technologies frontend plus récentes.",
+          "Mise en place et exécution de tests unitaires et fonctionnels ; contribution à l'intégration continue et à la documentation technique."
+        ]
+      },
+      "ramq": {
+        "role": "Technicien stagiaire en informatique", "meta": "Systèmes horizontaux · Québec", "period": "Étés 2022 et 2024",
+        "mention": "Mention d'excellence · Stage d'été 2024",
+        "tasks": [
+          "Développement d'applications Web pour la maintenance et l'évolution de systèmes existants.",
+          "Participation à l'implantation de solutions informatiques et à plusieurs niveaux d'essais, ainsi qu'à la mise à jour d'infrastructures.",
+          "Production de documentation technique et transfert de connaissances au sein de l'équipe."
+        ]
+      },
+      "rq": {
+        "role": "Technicien stagiaire en informatique", "meta": "Programmes sociaux fiscaux · Québec", "period": "Été 2023",
+        "tasks": [
+          "Planification et développement en binôme d'un outil de comparaison de versions de composantes systèmes, à partir des besoins définis par les architectes logiciels.",
+          "Mise en place de tests fonctionnels et de pipelines CI/CD pour automatiser les étapes de développement.",
+          "Adaptation des fonctionnalités aux besoins du projet et documentation des processus de développement et de déploiement."
+        ]
+      },
+      "cnesst": {
+        "role": "Soutien technique", "meta": "Gestion intégrée des documents · Québec", "period": "Été 2021",
+        "tasks": [
+          "Mise à jour de la structure documentaire et création d'une méthode de renommage de fichiers dans Excel, conforme aux règles de conservation."
+        ]
+      }
+    }
+  },
+  "studies": {
+    "title": "Études",
+    "eyebrow": "{{count}} étapes · {{from}} → {{to}}",
+    "current": "En cours",
+    "items": {
+      "ulaval": {"degree": "Baccalauréat en informatique", "program": "Études universitaires"},
+      "cegep": {"degree": "DEC en techniques de l'informatique", "program": "Développement Web, mobile et jeux vidéo"},
+      "camaradiere": {"degree": "Diplôme d'études secondaires", "program": "Concentration Arts et technologies de l'information et de la communication (Arts et TIC)"}
+    }
+  },
+  "groups": {
+    "title": "Groupes",
+    "eyebrow": "{{teams}} équipes · {{clubs}} clubs",
+    "timeline": "Chronologie des engagements",
+    "legendTeams": "Équipes sportives",
+    "legendClubs": "Clubs",
+    "teams": "Équipes",
+    "clubs": "Clubs",
+    "present": "présent",
+    "active": "Actif",
+    "items": {
+      "dynamiques": {"title": "Dynamiques du Cégep de Sainte-Foy — Sports-Études Tennis", "short": "Dynamiques", "sport": "Tennis", "text": "Équipe de tennis du Cégep de Sainte-Foy, en compétition régionale."},
+      "eperviers": {"title": "Les Éperviers — Sports-Études Badminton, École secondaire La Camaradière", "short": "Les Éperviers", "sport": "Badminton", "text": "Équipe de badminton en tournois régionaux et nationaux du RSEQ."},
+      "cia": {"title": "Club d'intelligence artificielle de l'Université Laval", "short": "CIA ULaval", "role": "Responsable des activités · automne 2025 à hiver 2026", "text": "Projets et compétitions en IA ; organisation des activités du club."},
+      "badminton": {"title": "Club Badminton de Québec", "short": "Badminton Québec", "text": "Entraînements et compétitions de badminton pour tous les niveaux."},
+      "seigneurs": {"title": "Seigneurs de Naguère", "short": "Seigneurs de Naguère", "text": "Jeux de rôle, de plateau et de miniatures à l'Université Laval."},
+      "grimoire": {"title": "Club le Grimoire", "short": "Le Grimoire", "text": "Jeux de société, jeux de rôle et grandeurs nature au Cégep de Sainte-Foy."},
+      "tennis": {"title": "Club de tennis de L'Ancienne-Lorette", "short": "Tennis L'Ancienne-Lorette", "text": "Cours et compétitions de tennis pour tous les âges."}
+    }
+  },
+  "contact": {
+    "title": "Me contacter",
+    "eyebrow": "Formulaire · {{count}} réseaux",
+    "fields": {
+      "name": {"label": "Nom", "placeholder": "Votre nom", "error": "Nom invalide"},
+      "email": {"label": "Courriel", "placeholder": "Votre courriel", "error": "Courriel invalide"},
+      "subject": {"label": "Sujet", "placeholder": "Votre sujet", "error": "Sujet invalide"},
+      "message": {"label": "Message", "placeholder": "Votre message", "error": "Message invalide"}
+    },
+    "send": "Envoyer",
+    "sending": "Envoi en cours…",
+    "sentEyebrow": "Message envoyé",
+    "success": "Le message a bien été envoyé.",
+    "failure": "Le message n'a pas pu être envoyé. Veuillez réessayer plus tard.",
+    "again": "Nouveau message",
+    "base": "Base",
+    "languages": "Langues",
+    "site": "Site",
+    "french": "Français",
+    "frenchLevel": "langue maternelle",
+    "english": "Anglais",
+    "englishLevel": "intermédiaire, oral et écrit"
+  },
+  "about": {
+    "title": "À propos",
+    "eyebrow": "{{count}} étapes · 2015 → aujourd'hui",
+    "rail": "Étapes du parcours",
+    "skills": "Compétences explorées",
+    "chapters": {
+      "debuts": {
+        "when": "2015", "heading": "Les débuts",
+        "text": "Tout commence en 2015, à l'École secondaire La Camaradière, dans la concentration Arts et technologies de l'information et de la communication. Les premières lignes de code prennent la forme de sites Web simples en HTML, CSS et JavaScript.",
+        "skills": []
+      },
+      "secondaire": {
+        "when": "Secondaire", "heading": "Le secondaire",
+        "text": "Au secondaire, William touche à plusieurs domaines : montage photo et vidéo avec Photoshop et Illustrator, conception de jeux vidéo, modélisation et impression d'objets en 3D. En robotique, il construit et programme des robots qui suivent un parcours, puis catapultent un objet vers une cible. Il apprend aussi les bases du C++ et des bases de données.",
+        "skills": ["Photoshop", "Illustrator", "Modélisation 3D", "Impression 3D", "Robotique", "C++", "Bases de données"]
+      },
+      "cegep": {
+        "when": "Cégep", "heading": "Le cégep",
+        "text": "Au Cégep de Sainte-Foy, de 2020 à 2023, le DEC en techniques de l'informatique couvre les applications Web, les applications mobiles Android, les jeux en 2D et en 3D, la cybersécurité et les objets connectés. En 2022, l'application Revolvair remporte le prix « Meilleure application mobile ». Les étés sont consacrés à des stages : CNESST, RAMQ, puis Revenu Québec.",
+        "skills": ["Développement Web", "Android", "Jeux 2D et 3D", "Cybersécurité", "Objets connectés", "CI/CD"]
+      },
+      "universite": {
+        "when": "Université", "heading": "L'université",
+        "text": "William entame le baccalauréat en informatique à l'Université Laval en 2024. Au Club d'intelligence artificielle, le projet FlapEEG reçoit le prix « Coup de cœur du public » en 2025 ; il y est ensuite responsable des activités, de l'automne 2025 à l'hiver 2026. Côté stages : une mention d'excellence à la RAMQ à l'été 2024, puis la refonte d'interfaces React chez Coveo à l'été 2025.",
+        "skills": ["Intelligence artificielle", "React", "Tests", "Travail d'équipe"]
+      },
+      "aujourdhui": {
+        "when": "Aujourd'hui", "heading": "Aujourd'hui",
+        "text": "Depuis l'été 2026, William est développeur full stack chez Decide4action : fonctionnalités React et TypeScript, traitements de données et interfaces de production pour le suivi d'opérations industrielles. Il y conçoit aussi des workflows multi-agents, avec Codex et Claude, pour planifier, implémenter, réviser et valider le code.",
+        "skills": ["React", "TypeScript", "Node.js", "SQL Server", "GitHub Actions", "Agents IA"]
+      }
+    }
+  },
+  "notFound": {
+    "signal": "Erreur 404 · Oups !",
+    "title": "La page n'a pas été trouvée",
+    "lead": "La page que vous recherchez n'existe pas ou a été déplacée.",
+    "button": "Retourner à l'accueil"
+  }
+}
