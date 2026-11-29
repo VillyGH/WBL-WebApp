@@ -4,7 +4,7 @@ import {useLocation} from "react-router-dom";
 import {AppContext, type AppState} from "./AppContext";
 import {Footer} from "./components/Footer";
 import {NavBar} from "./components/NavBar";
-import {pageFromPath} from "./data/site";
+import {NAME, pageFromPath} from "./data/site";
 import {usePageMotion} from "./hooks/usePageMotion";
 import {About} from "./pages/About";
 import {Contact} from "./pages/Contact";
@@ -119,6 +119,10 @@ export function App() {
     useEffect(() => {
         sky?.setLabel(label);
     }, [sky, label, page]);
+
+    useEffect(() => {
+        document.title = `${label} - ${NAME}`;
+    }, [label]);
 
     useEffect(() => {
         modeRef.current = mode;

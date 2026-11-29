@@ -16,7 +16,8 @@ const LANGUAGE_COLORS = [
 
 export function Home() {
     const {t, i18n} = useTranslation();
-    const french = (i18n.resolvedLanguage ?? "fr") === "fr";
+    const lang = i18n.resolvedLanguage ?? "fr";
+    const french = lang === "fr";
     const [first, middle, last] = NAME.split(" ");
     const percent = (value: number): string => french
         ? `${String(value).replace(".", ",")} %`
@@ -71,7 +72,7 @@ export function Home() {
                 <div className="cz-facts">
                     {GITHUB.facts.map((fact) => (
                         <div className="cz-fact" data-rv="" key={fact.id}>
-                            <b className="cz-num" data-count={fact.value}>{formatNumber(fact.value)}</b>
+                            <b className="cz-num" data-count={fact.value}>{formatNumber(fact.value, lang)}</b>
                             <span>{t(`github.${fact.id}`)}</span>
                         </div>
                     ))}
@@ -92,9 +93,9 @@ export function Home() {
                             <tr key={row.year}>
                                 <th scope="row">{row.year}</th>
                                 {row.counts.map((value, i) => (
-                                    <td key={GITHUB.accounts[i].handle}>{value ? formatNumber(value) : "—"}</td>
+                                    <td key={GITHUB.accounts[i].handle}>{value ? formatNumber(value, lang) : "—"}</td>
                                 ))}
-                                <td><b>{formatNumber(row.counts.reduce((a, b) => a + b, 0))}</b></td>
+                                <td><b>{formatNumber(row.counts.reduce((a, b) => a + b, 0), lang)}</b></td>
                             </tr>
                         ))}
                         </tbody>

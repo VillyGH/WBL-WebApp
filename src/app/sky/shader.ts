@@ -3,7 +3,11 @@ export const VERTEX_SHADER = "attribute vec2 p;void main(){gl_Position=vec4(p,0.
 export const UNIFORMS = ["uRes", "uT", "uOff", "uBg", "uA", "uB", "uC", "uVig", "uWarp", "uSun", "uR", "uDisc"] as const;
 
 export const FRAGMENT_SHADER = [
+    "#ifdef GL_FRAGMENT_PRECISION_HIGH",
+    "precision highp float;",
+    "#else",
     "precision mediump float;",
+    "#endif",
     "uniform vec2 uRes;uniform float uT;uniform vec2 uOff;uniform vec3 uBg;uniform vec3 uA;uniform vec3 uB;uniform vec3 uC;uniform float uVig;uniform float uWarp;",
     "uniform vec2 uSun;uniform float uR;uniform vec3 uDisc;",
     "float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}",

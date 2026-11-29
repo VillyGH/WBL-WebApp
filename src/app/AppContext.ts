@@ -26,8 +26,8 @@ export function vars(values: Record<string, string | number>): CSSProperties {
     return values;
 }
 
-export function formatNumber(value: number): string {
-    return String(value).replace(/\B(?=(\d{3})+$)/g, " ");
+export function formatNumber(value: number, lang: string = document.documentElement.lang): string {
+    return String(value).replace(/\B(?=(\d{3})+$)/g, lang.startsWith("en") ? "," : " ");
 }
 
 export function clamp(value: number, min: number, max: number): number {

@@ -143,7 +143,6 @@ body { background: #03101a; }
   &[data-mode="light"] .cz-halo { mix-blend-mode: multiply; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--cz-accent-2) 22%, transparent), transparent 70%); }
   .cz-card-a:hover .cz-halo { opacity: 1; }
   .cz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(16px, 2.2cqw, 28px); }
-  .cz-card.cz-off { display: none; }
   .cz-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: clamp(20px, 4cqh, 36px); }
   .cz-chip { all: unset; box-sizing: border-box; cursor: pointer; padding: 8px 16px; border-radius: var(--cz-pill); border: 1px solid var(--cz-line); font: 500 13.5px var(--cz-text); color: var(--cz-dim); transition: color .3s, border-color .3s, background-color .3s; display: inline-flex; gap: 8px; align-items: baseline; }
   .cz-chip small { font: 400 11px var(--cz-mono); opacity: .8; font-variant-numeric: tabular-nums; }
@@ -358,7 +357,6 @@ body { background: #03101a; }
 
   /* ---------- accueil : visuel des compétences ---------- */
   .cz-hero-vis { position: relative; min-width: 0; display: grid; gap: 10px; translate: calc(var(--px, 0) * -14px) calc(var(--py, 0) * -10px); }
-  .cz-vis-t { margin: 0; font: 500 11px var(--cz-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--cz-dim); animation: cz-fade 1.2s .2s both; }
   .cz-skymap { display: block; width: min(100%, 580px); height: auto; margin-inline: auto; overflow: visible; }
   .cz-sk-hit { fill: transparent; }
   .cz-sk-e { stroke: var(--cz-accent-2); stroke-width: 1; stroke-dasharray: 1; fill: none; opacity: .8; animation: cz-draw 1.4s var(--cz-ease) both; animation-delay: calc(var(--i) * 110ms + 500ms); transition: stroke .3s, opacity .3s; }
@@ -523,7 +521,6 @@ body { background: #03101a; }
   .cz-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--cz-r); border: 1px solid var(--cz-card-edge); background: #020b12; box-shadow: var(--cz-shadow); }
   .cz-game { width: min(100%, 1024px); aspect-ratio: 1024 / 650; }
   .cz-game iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
-  .cz-menu-tools { display: flex; gap: 10px; margin-top: 22px; }
   .cz-form-error { margin: 0; font-size: 14px; color: var(--cz-danger); }
   .cz-lang { text-transform: uppercase; }
 }
