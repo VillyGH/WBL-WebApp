@@ -8,7 +8,7 @@ import {
     GITHUB_YEARS,
     NAME,
 } from "./data";
-import {digits, expect, projectCard, test, titleOf} from "./fixtures";
+import {digitsPattern, expect, projectCard, test, titleOf} from "./fixtures";
 import {tr} from "./i18n";
 
 test.describe("home", () => {
@@ -54,14 +54,14 @@ test.describe("home", () => {
         await facts.first().scrollIntoViewIfNeeded();
         await expect(facts).toHaveCount(GITHUB_FACTS.length);
         for (let index = 0; index < GITHUB_FACTS.length; index += 1) {
-            await expect.poll(async () => digits(await facts.nth(index).locator(".cz-num").textContent())).toBe(GITHUB_FACTS[index]);
+            await expect(facts.nth(index).locator(".cz-num")).toHaveText(digitsPattern(GITHUB_FACTS[index]));
         }
         const table = page.getByRole("table", {name: tr("fr", "github.byYear")});
         const rows = table.locator("tbody tr");
         await expect(rows).toHaveCount(GITHUB_YEARS.length);
         await expect(rows.locator("th")).toHaveText([...GITHUB_YEARS]);
         await expect(table.locator("thead th")).toHaveCount(GITHUB_ACCOUNTS.length + 2);
-        await expect.poll(async () => digits(await rows.last().locator("td").last().textContent())).toBe(GITHUB_2026_TOTAL);
+        await expect(rows.last().locator("td").last()).toHaveText(digitsPattern(GITHUB_2026_TOTAL));
         await expect(page.locator(".cz-langbar")).toHaveAttribute("role", "img");
         await expect(page.locator(".cz-langkey li")).toHaveCount(6);
         const accounts = page.locator(".cz-accts a");

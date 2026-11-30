@@ -73,10 +73,10 @@ export const ORGANISATIONS = [
     "Commission des normes, de l'équité, de la santé et de la sécurité du travail (CNESST)",
 ] as const;
 
-export const SCHOOLS = ["Université Laval", "Cégep de Sainte-Foy", "École secondaire La Camaradière"] as const;
+export const SCHOOLS = ["École secondaire La Camaradière", "Cégep de Sainte-Foy", "Université Laval"] as const;
 
 export const EXPERIENCE_IDS = ["d4a", "coveo", "ramq", "rq", "cnesst"] as const;
-export const STUDY_IDS = ["ulaval", "cegep", "camaradiere"] as const;
+export const STUDY_IDS = ["camaradiere", "cegep", "ulaval"] as const;
 export const CHAPTER_IDS = ["debuts", "secondaire", "cegep", "universite", "aujourdhui"] as const;
 
 export const SOCIALS = [

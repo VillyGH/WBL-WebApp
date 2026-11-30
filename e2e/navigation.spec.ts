@@ -31,7 +31,7 @@ test.describe("navigation", () => {
         await page.goto("/projets");
         const scroller = page.locator(".cz-scroll");
         await scroller.evaluate((node) => node.scrollTo(0, node.scrollHeight));
-        await expect.poll(() => scroller.evaluate((node) => node.scrollTop)).toBeGreaterThan(0);
+        await expect(scroller).not.toHaveJSProperty("scrollTop", 0);
         await navLink(page, "projets").click();
         await expect(page).toHaveURL(/\/projets$/);
         await expect(scroller).toHaveJSProperty("scrollTop", 0);
@@ -46,12 +46,15 @@ test.describe("navigation", () => {
         await page.goBack();
         await expect(page).toHaveURL(/\/projets$/);
         await expect(page).toHaveTitle(titleOf("fr", "projets"));
+        await expect(h1(page)).toHaveAccessibleName(tr("fr", "projects.title"));
         await page.goBack();
         await expect(page).toHaveURL(/\/$/);
         await expect(page).toHaveTitle(titleOf("fr", "accueil"));
+        await expect(h1(page)).toHaveAccessibleName(NAME);
         await page.goForward();
         await expect(page).toHaveURL(/\/projets$/);
         await expect(page).toHaveTitle(titleOf("fr", "projets"));
+        await expect(h1(page)).toHaveAccessibleName(tr("fr", "projects.title"));
     });
 
     test.describe("mobile", () => {

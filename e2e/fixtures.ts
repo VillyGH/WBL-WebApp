@@ -64,7 +64,9 @@ export const test = base.extend<{ formspree: Formspree }>({
             await context.route(CONTACT_ENDPOINT, answer);
             await context.route(
                 (url) => url.hostname !== LOCAL_HOST && url.href !== CONTACT_ENDPOINT,
-                (route) => route.fulfill({status: 200, contentType: "text/html", body: "<!doctype html><html><body></body></html>"}),
+                (route) => route.request().resourceType() === "stylesheet"
+                    ? route.fulfill({status: 200, contentType: "text/css", body: ""})
+                    : route.fulfill({status: 200, contentType: "text/html", body: "<!doctype html><html><body></body></html>"}),
             );
             await context.route("**/game/index.html", (route) => route.fulfill({
                 status: 200,
@@ -99,7 +101,8 @@ export function projectCard(page: Page, id: string, lang: Lang = "fr"): Locator 
 
 export async function expectImageLoaded(image: Locator): Promise<void> {
     await image.scrollIntoViewIfNeeded();
-    await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.complete && node.naturalWidth > 0)).toBe(true);
+    await expect(image).toHaveJSProperty("complete", true);
+    await expect(image).not.toHaveJSProperty("naturalWidth", 0);
 }
 
 export async function expectAllImagesLoaded(images: Locator): Promise<void> {
@@ -110,6 +113,6 @@ export async function expectAllImagesLoaded(images: Locator): Promise<void> {
     }
 }
 
-export function digits(text: string | null): string {
-    return (text ?? "").replace(/\D/g, "");
+export function digitsPattern(value: string): RegExp {
+    return new RegExp(`^\\D*${value.split("").join("\\D*")}\\D*$`);
 }

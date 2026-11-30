@@ -33,7 +33,7 @@ test.describe("studies", () => {
         await expect(steps).toHaveCount(SCHOOLS.length);
         await expect(steps.locator("h2")).toHaveText([...SCHOOLS]);
         await expect(page.locator(".cz-now")).toHaveCount(1);
-        await expect(steps.first().locator(".cz-now")).toHaveText(tr("fr", "studies.current"));
+        await expect(steps.last().locator(".cz-now")).toHaveText(tr("fr", "studies.current"));
         for (let index = 0; index < STUDY_IDS.length; index += 1) {
             const id = STUDY_IDS[index];
             await expect(steps.nth(index)).toContainText(tr("fr", `studies.items.${id}.degree`));
