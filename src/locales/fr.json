@@ -80,6 +80,9 @@
     "youtube": "Regarder sur YouTube",
     "gameTitle": "Jeu FlapEEG",
     "items": {
+      "progressul": {"title": "ProgressUL", "tags": ["Web", "Planification"], "text": "Planificateur de parcours pour tous les programmes de l'Université Laval : placer les cours par session sur une grille, suivre les règles du programme et sa progression en crédits."},
+      "heat": {"title": "Heat : Pedal to the Metal", "tags": ["Jeu", "Multijoueur"], "text": "Jeu de course de société jouable dans le navigateur, seul en local ou en salon multijoueur autoritaire : programmer sa vitesse, gérer la chaleur et franchir la ligne."},
+      "skyjo": {"title": "Skyjo Blitz", "tags": ["IA", "Jeu"], "text": "Jeu de cartes Skyjo en ligne : créer ou rejoindre une partie, avec un laboratoire d'agents d'intelligence artificielle pour expérimenter des stratégies."},
       "peps": {"title": "PepsReservationBot", "tags": ["Automatisation", "Projet personnel"], "text": "Réservation automatisée de terrains au PEPS de l'Université Laval : l'application planifie la réservation d'un plateau de jeu à une plage horaire choisie d'avance."},
       "ugram": {"title": "UGram", "tags": ["Web", "Réseau social"], "text": "Réseau social de partage de photos : suivre d'autres utilisateurs, aimer, commenter et partager des publications, puis découvrir du contenu selon ses intérêts."},
       "ufood": {"title": "UFood", "tags": ["Web", "Restaurants"], "text": "Découvrir, noter et partager des restaurants par cuisine, prix et localisation, et s'abonner à d'autres utilisateurs pour suivre leurs recommandations."},

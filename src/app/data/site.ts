@@ -17,6 +17,7 @@ import factionwarSettings from "../../assets/images/factionwar2.webp";
 import factionwarGame from "../../assets/images/factionwar3.webp";
 import flapeeg from "../../assets/images/flapeeg.webp";
 import gardien from "../../assets/images/gardien.webp";
+import heat from "../../assets/images/heat.webp";
 import grimoire from "../../assets/images/grimoire.webp";
 import infinitecraft from "../../assets/images/infinitecraft.webp";
 import logoDark from "../../assets/images/logo-dark.webp";
@@ -25,9 +26,11 @@ import lolpickban from "../../assets/images/lolpickban.webp";
 import movieapp from "../../assets/images/movieapp.webp";
 import peps from "../../assets/images/peps.webp";
 import ramq from "../../assets/images/ramq.webp";
+import progressul from "../../assets/images/progressul.webp";
 import revolvair from "../../assets/images/revolvair.webp";
 import rq from "../../assets/images/rq.webp";
 import seigneurs from "../../assets/images/seigneurs.webp";
+import skyjo from "../../assets/images/skyjo.webp";
 import taskmaster from "../../assets/images/taskmaster.webp";
 import tennis from "../../assets/images/tennis.svg";
 import tennisBlanc from "../../assets/images/tennis-blanc.webp";
@@ -145,6 +148,9 @@ export const AWARDS: { id: string; year: number; page: Exclude<PageId, "introuva
 ];
 
 export const PROJECTS: Project[] = [
+    {id: "progressul", img: progressul, cats: ["web"], url: "https://progressul.pages.dev"},
+    {id: "heat", img: heat, cats: ["jeux", "web"], url: "https://heat.villy.workers.dev"},
+    {id: "skyjo", img: skyjo, cats: ["ia", "jeux"], url: "https://skyjoblitz.willbl.ca"},
     {id: "peps", img: peps, cats: ["auto"], path: PATHS.peps, url: "https://pepsreservationbot.willbl.ca"},
     {id: "ugram", img: ugram, cats: ["web"], url: "https://ugram-equipe6.pages.dev"},
     {id: "ufood", img: ufood, cats: ["web"], url: "https://ufood-equipe2.pages.dev"},
@@ -161,7 +167,7 @@ export const PROJECTS: Project[] = [
     {id: "movieapp", img: movieapp, cats: ["web"], url: "https://github.com/VillyGH/MovieApp"},
 ];
 
-export const FEATURED = ["factionwar", "revolvair", "flapeeg"];
+export const FEATURED = ["progressul", "skyjo", "flapeeg"];
 
 export const MEDIA = {
     flapeegDemo,
