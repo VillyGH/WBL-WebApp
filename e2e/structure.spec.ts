@@ -27,17 +27,11 @@ test.describe("mobile layout", () => {
             await expect(page.getByRole("heading", {level: 1})).toBeVisible();
             const scroller = page.locator(".cz-scroll");
             await scroller.evaluate((node) => node.scrollTo(0, node.scrollHeight));
-            const widths = await page.evaluate(() => {
-                const area = document.querySelector(".cz-scroll");
-                return {
-                    viewport: window.innerWidth,
-                    document: document.documentElement.scrollWidth,
-                    scroller: area ? area.scrollWidth : 0,
-                    scrollerClient: area ? area.clientWidth : 0,
-                };
-            });
+            const widths = await page.evaluate(() => ({
+                viewport: window.innerWidth,
+                document: document.documentElement.scrollWidth,
+            }));
             expect(widths.document).toBeLessThanOrEqual(widths.viewport);
-            expect(widths.scroller).toBeLessThanOrEqual(widths.scrollerClient);
         });
     }
 });

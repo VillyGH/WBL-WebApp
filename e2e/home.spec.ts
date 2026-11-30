@@ -81,14 +81,16 @@ test.describe("home", () => {
             await expect(awards.nth(index)).toHaveAttribute("href", AWARDS[index].path);
         }
         for (const award of AWARDS) {
-            await page.goto("/");
             await page.locator(".cz-awards .cz-aw", {hasText: tr("fr", `awards.${award.id}.title`)}).click();
             await expect(page).toHaveURL(new RegExp(`${award.path}$`));
+            await page.goBack();
+            await expect(page).toHaveURL(/\/$/);
         }
         for (const door of DOORS) {
-            await page.goto("/");
             await page.locator(".cz-doors .cz-door", {hasText: tr("fr", `pages.${door.id}`)}).click();
             await expect(page).toHaveURL(new RegExp(`${door.path}$`));
+            await page.goBack();
+            await expect(page).toHaveURL(/\/$/);
         }
     });
 });

@@ -45,8 +45,9 @@ test.describe("contact", () => {
 
     test("E2E-CONTACT-03 message length limit", async ({page}) => {
         const message = field(page, "message");
-        await message.click();
-        await message.pressSequentially("x".repeat(MESSAGE_MAX + 1));
+        await message.fill("x".repeat(MESSAGE_MAX - 1));
+        await message.press("End");
+        await message.pressSequentially("xx");
         await expect(message).toHaveValue("x".repeat(MESSAGE_MAX));
         await expect(message).toHaveAttribute("maxlength", String(MESSAGE_MAX));
         await expect(page.locator("label[for='contact-message'] small")).toHaveText(`${MESSAGE_MAX} / ${MESSAGE_MAX}`);

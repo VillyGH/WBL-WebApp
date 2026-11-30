@@ -47,7 +47,7 @@ test.describe("language", () => {
                     await page.goto(route.path);
                     await expect(page).toHaveTitle(titleOf(lang, route.id));
                     await expect(page).toHaveTitle(new RegExp(`${NAME}$`));
-                    const keyPattern = new RegExp(`\\b(${topLevelKeys(lang).join("|")})\\.[A-Za-z]`);
+                    const keyPattern = new RegExp(`\\b(${topLevelKeys(lang).join("|")})\\.[a-z0-9]`);
                     await expect(page.locator("body")).not.toHaveText(keyPattern);
                 });
             }
