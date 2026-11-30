@@ -70,14 +70,15 @@ const TAU = Math.PI * 2;
 const MONO = "'DM Mono', monospace";
 const NARROW = 820;
 const FULL_RATE = .0105;
-const IDLE_STARS = .031;
+const IDLE_STARS = .025;
 const BUSY_NEBULA = .031;
 const SLOW_FRAME = 24;
-const SLOW_IDLE = 45;
-const IDLE_WAIT = 18;
+const SLOW_IDLE = 58;
+const IDLE_WAIT = 26;
 const SCROLL_WAKE = 1200;
 const PAGE_WAKE = 5000;
 const WINDOW = 150;
+const KEEP = .85;
 
 const QUALITY = [
     {pixels: 3.2e6, dpr: 2, scale: .42, width: 760, idle: .048},
@@ -172,6 +173,10 @@ export class SkyEngine {
     private quality = 0;
     private samples = 0;
     private slow = 0;
+    private load = 0;
+    private trial = 0;
+    private locked = false;
+    private calm = performance.now() + PAGE_WAKE;
     private starsLag = 0;
     private nebulaLag = 0;
     private sunMoving = false;
@@ -259,6 +264,7 @@ export class SkyEngine {
         this.lastPx = 9;
         this.lastPy = 9;
         this.awake = performance.now() + PAGE_WAKE;
+        this.calm = this.awake;
         this.dirty = true;
     }
 
@@ -741,7 +747,7 @@ export class SkyEngine {
     }
 
     private readonly onScroll = (): void => {
-        this.awake = performance.now() + SCROLL_WAKE;
+        this.awake = Math.max(this.awake, performance.now() + SCROLL_WAKE);
     };
 
     private schedule(idle: boolean): void {
@@ -755,23 +761,34 @@ export class SkyEngine {
         }
     }
 
-    private watch(ms: number, slow: number): void {
-        if (this.quality >= QUALITY.length - 1 || ms > 250) {
+    private watch(now: number, ms: number, slow: number): void {
+        if (this.locked || ms > 250 || now < this.calm) {
             return;
         }
         this.samples++;
+        this.load += ms / slow;
         if (ms > slow) {
             this.slow++;
         }
         if (this.samples < WINDOW) {
             return;
         }
-        if (this.slow > WINDOW * .6) {
+        const load = this.load / WINDOW;
+        const late = this.slow > WINDOW * .6;
+        if (late && this.trial && load > this.trial * KEEP) {
+            this.quality--;
+            this.locked = true;
+            this.resize();
+        } else if (late && this.quality < QUALITY.length - 1) {
+            this.trial = load;
             this.quality++;
             this.resize();
+        } else {
+            this.trial = 0;
         }
         this.samples = 0;
         this.slow = 0;
+        this.load = 0;
     }
 
     private applyDrift(): void {
@@ -813,7 +830,7 @@ export class SkyEngine {
         }
         if (!this.reduced) {
             this.time += dt;
-            this.watch(elapsed, paced ? SLOW_IDLE : SLOW_FRAME);
+            this.watch(now, elapsed, paced ? SLOW_IDLE : SLOW_FRAME);
         }
         this.px += (this.tx - this.px) * Math.min(1, dt * 4);
         this.py += (this.ty - this.py) * Math.min(1, dt * 4);
