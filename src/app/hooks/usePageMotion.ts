@@ -51,51 +51,42 @@ export function usePageMotion({root, scroller, page, progress, reduced, pageKey,
             timers.push(window.setTimeout(fn, ms));
         };
 
-        const reveal = (): void => {
-            const pending = pageEl.querySelectorAll<HTMLElement>("[data-rv]:not(.cz-in)");
-            if (!pending.length) {
-                return;
-            }
+        const pass = (): void => {
+            frame = 0;
+            const top = scroller.scrollTop;
+            const max = scroller.scrollHeight - scroller.clientHeight;
             const box = scroller.getBoundingClientRect();
             const limit = box.bottom - Math.min(70, box.height * .09);
-            let index = 0;
-            pending.forEach((el) => {
-                if (!reduced && el.getBoundingClientRect().top >= limit) {
-                    return;
-                }
-                el.style.setProperty("--d", String(Math.min(index++, 7)));
+            const middle = box.top + box.height / 2;
+            const pending = Array.from(pageEl.querySelectorAll<HTMLElement>("[data-rv]:not(.cz-in)"));
+            const entering = reduced ? pending : pending.filter((el) => el.getBoundingClientRect().top < limit);
+            const shifts: [HTMLElement, string][] = [];
+            if (!reduced) {
+                pageEl.querySelectorAll<HTMLElement>("[data-plx]").forEach((el) => {
+                    const host = el.parentElement?.getBoundingClientRect();
+                    if (host) {
+                        const k = (host.top + host.height / 2 - middle) / box.height;
+                        shifts.push([el, `${(-k * (Number(el.dataset.plx) || 20)).toFixed(1)}px`]);
+                    }
+                });
+            }
+            onScrolled(top > 12);
+            progress.current?.style.setProperty("--p", max > 0 ? (top / max).toFixed(4) : "0");
+            entering.forEach((el, index) => {
+                el.style.setProperty("--d", String(Math.min(index, 7)));
                 el.classList.add("cz-in");
                 if (!reduced) {
                     el.querySelectorAll<HTMLElement>("[data-count]").forEach(countUp);
                 }
                 later(() => el.style.removeProperty("--d"), 1900);
             });
-        };
-
-        const parallax = (): void => {
-            if (reduced) {
-                return;
-            }
-            const box = scroller.getBoundingClientRect();
-            const middle = box.top + box.height / 2;
-            pageEl.querySelectorAll<HTMLElement>("[data-plx]").forEach((el) => {
-                const host = el.parentElement?.getBoundingClientRect();
-                if (!host) {
-                    return;
-                }
-                const k = (host.top + host.height / 2 - middle) / box.height;
-                el.style.setProperty("--plx", `${(-k * (Number(el.dataset.plx) || 20)).toFixed(1)}px`);
-            });
+            shifts.forEach(([el, shift]) => el.style.setProperty("--plx", shift));
         };
 
         const onScroll = (): void => {
-            const top = scroller.scrollTop;
-            const max = scroller.scrollHeight - scroller.clientHeight;
-            onScrolled(top > 12);
-            progress.current?.style.setProperty("--p", max > 0 ? (top / max).toFixed(4) : "0");
-            reveal();
-            cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(parallax);
+            if (!frame) {
+                frame = requestAnimationFrame(pass);
+            }
         };
 
         const resetTilt = (): void => {

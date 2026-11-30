@@ -69,6 +69,21 @@ export interface SkyOptions {
 const TAU = Math.PI * 2;
 const MONO = "'DM Mono', monospace";
 const NARROW = 820;
+const FULL_RATE = .0105;
+const IDLE_STARS = .031;
+const BUSY_NEBULA = .031;
+const SLOW_FRAME = 24;
+const SLOW_IDLE = 45;
+const IDLE_WAIT = 18;
+const SCROLL_WAKE = 1200;
+const PAGE_WAKE = 5000;
+const WINDOW = 150;
+
+const QUALITY = [
+    {pixels: 3.2e6, dpr: 2, scale: .42, width: 760, idle: .048},
+    {pixels: 2.2e6, dpr: 1.5, scale: .32, width: 560, idle: .064},
+    {pixels: 1.6e6, dpr: 1.25, scale: .24, width: 420, idle: .08},
+];
 
 const SKY = {
     d: {bg: "#03101a", a: "#0a3448", b: "#105460", c: [.5, .34, .12] as Rgb, vig: 1, disc: "#01060b"},
@@ -77,8 +92,9 @@ const SKY = {
 
 const DARK = {
     ink: "170,210,225", gA: .08, lab: "160,180,188", lA: .36, warm: "#ffe9bd", cool: "#dff3ff", streak: "235,240,245",
-    line: "rgba(239,196,108,.6)", main: "#ffe2a6", mainGlow: "rgba(239,196,108,.95)", pt: "#f1fbff", ptGlow: "rgba(160,225,235,.8)",
+    line: "rgba(239,196,108,.6)", main: "#ffe2a6", pt: "#f1fbff",
     label: "180,198,206", shoot: "255,236,190", spark: "#ffe9bd", A: "#efc46c", B: "#74d2d6", fg: "236,241,243",
+    mainHalo: "239,196,108", ptHalo: "160,225,235",
 };
 
 const LIGHT = {
@@ -103,6 +119,22 @@ export function easeInOut(t: number): number {
     return t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 }
 
+function haloSprite(rgb: string): HTMLCanvasElement {
+    const size = 64;
+    const sprite = document.createElement("canvas");
+    sprite.width = sprite.height = size;
+    const c = sprite.getContext("2d");
+    if (c) {
+        const gradient = c.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+        [[0, .09], [.2, .075], [.4, .044], [.6, .018], [.8, .005], [1, 0]].forEach(([at, alpha]) => {
+            gradient.addColorStop(at, `rgba(${rgb},${alpha})`);
+        });
+        c.fillStyle = gradient;
+        c.fillRect(0, 0, size, size);
+    }
+    return sprite;
+}
+
 function newStar(): Star {
     const d = Math.pow(Math.random(), 1.8);
     return {
@@ -110,6 +142,9 @@ function newStar(): Star {
         sp: .6 + Math.random() * 2.2, warm: Math.random() < .3, big: d > .86,
     };
 }
+
+const INK = `rgb(${LIGHT.ink})`;
+const STREAK = `rgb(${DARK.streak})`;
 
 const COLORS = {
     d: {bg: hexRgb(SKY.d.bg), a: hexRgb(SKY.d.a), b: hexRgb(SKY.d.b), c: SKY.d.c, disc: hexRgb(SKY.d.disc)},
@@ -126,11 +161,21 @@ export class SkyEngine {
     private readonly uniforms: Partial<Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>> = {};
     private readonly observer: ResizeObserver;
     private readonly ticks = new Set<Tick>();
+    private readonly drift: HTMLCollectionOf<Element>;
     private gl: WebGLRenderingContext | null = null;
     private alive = true;
     private raf = 0;
+    private timer = 0;
+    private awake = 0;
+    private paced = false;
     private last = 0;
-    private frames = 0;
+    private quality = 0;
+    private samples = 0;
+    private slow = 0;
+    private starsLag = 0;
+    private nebulaLag = 0;
+    private sunMoving = false;
+    private halos: { main: HTMLCanvasElement; pt: HTMLCanvasElement } | null = null;
     private w = 1;
     private h = 1;
     private dpr = 1;
@@ -170,9 +215,11 @@ export class SkyEngine {
             throw new Error("canvas");
         }
         this.ctx = ctx;
+        this.drift = this.root.getElementsByClassName("cz-drift");
         this.initGl();
         this.root.addEventListener("pointermove", this.onPointerMove);
         this.root.addEventListener("pointerleave", this.onPointerLeave);
+        this.root.addEventListener("scroll", this.onScroll, {capture: true, passive: true});
         this.observer = new ResizeObserver(() => this.resize());
         this.observer.observe(this.root);
         this.resize();
@@ -209,6 +256,9 @@ export class SkyEngine {
         const index = PAGE_ORDER.indexOf(id);
         this.offTargetX = index * 1.37;
         this.offTargetY = index * .71;
+        this.lastPx = 9;
+        this.lastPy = 9;
+        this.awake = performance.now() + PAGE_WAKE;
         this.dirty = true;
     }
 
@@ -251,9 +301,11 @@ export class SkyEngine {
     destroy(): void {
         this.alive = false;
         cancelAnimationFrame(this.raf);
+        window.clearTimeout(this.timer);
         this.observer.disconnect();
         this.root.removeEventListener("pointermove", this.onPointerMove);
         this.root.removeEventListener("pointerleave", this.onPointerLeave);
+        this.root.removeEventListener("scroll", this.onScroll, {capture: true});
         this.ticks.clear();
     }
 
@@ -304,11 +356,10 @@ export class SkyEngine {
         if (this.reduced) {
             return;
         }
-        const r = this.root.getBoundingClientRect();
-        const x = e.clientX - r.left;
-        const y = e.clientY - r.top;
-        this.tx = clamp(x / r.width * 2 - 1, -1, 1);
-        this.ty = clamp(y / r.height * 2 - 1, -1, 1);
+        const x = e.clientX;
+        const y = e.clientY;
+        this.tx = clamp(x / this.w * 2 - 1, -1, 1);
+        this.ty = clamp(y / this.h * 2 - 1, -1, 1);
         const lastSpark = this.sparks[this.sparks.length - 1];
         const far = !lastSpark || Math.hypot(lastSpark.x - x, lastSpark.y - y) > 26;
         if (e.pointerType !== "touch" && far && this.sparks.length < 36) {
@@ -329,10 +380,11 @@ export class SkyEngine {
         }
         this.w = w;
         this.h = h;
-        this.dpr = Math.min(2, window.devicePixelRatio || 1);
+        const quality = QUALITY[this.quality];
+        this.dpr = Math.max(1, Math.min(quality.dpr, window.devicePixelRatio || 1, Math.sqrt(quality.pixels / (w * h))));
         this.starsCanvas.width = Math.round(w * this.dpr);
         this.starsCanvas.height = Math.round(h * this.dpr);
-        const nw = Math.min(900, Math.max(160, Math.round(w * .5)));
+        const nw = Math.min(quality.width, Math.max(160, Math.round(w * quality.scale)));
         this.nebula.width = nw;
         this.nebula.height = Math.max(90, Math.round(nw * h / w));
         this.gl?.viewport(0, 0, this.nebula.width, this.nebula.height);
@@ -362,6 +414,7 @@ export class SkyEngine {
         sun.x += (tx - sun.x) * k;
         sun.y += (ty - sun.y) * k;
         sun.r += (tr - sun.r) * k;
+        this.sunMoving = Math.abs(tx - sun.x) > .0005 || Math.abs(ty - sun.y) > .0005 || Math.abs(tr - sun.r) > .0005;
         sun.px = sun.x * this.w - this.px * 12;
         sun.py = sun.y * this.h - this.scroll * (home ? .9 : .32) - this.py * 9;
         sun.pr = sun.r * Math.min(this.h, this.w * 1.1);
@@ -473,19 +526,22 @@ export class SkyEngine {
                 const ux = px - cx;
                 const uy = py - cy;
                 const ll = Math.hypot(ux, uy) || 1;
-                c.strokeStyle = ink ? `rgba(${LIGHT.ink},${.15 + .5 * s.d})` : `rgba(${DARK.streak},${.3 + .55 * s.d})`;
+                c.globalAlpha = ink ? .15 + .5 * s.d : .3 + .55 * s.d;
+                c.strokeStyle = ink ? INK : STREAK;
                 c.lineWidth = s.r * .9;
                 c.beginPath();
                 c.moveTo(px, py);
                 c.lineTo(px - ux / ll * length, py - uy / ll * length);
                 c.stroke();
             } else if (ink) {
-                c.fillStyle = `rgba(${LIGHT.ink},${.22 + .5 * s.d})`;
+                c.globalAlpha = .22 + .5 * s.d;
+                c.fillStyle = INK;
                 c.beginPath();
                 c.arc(px, py, s.r * .85, 0, TAU);
                 c.fill();
                 if (s.big) {
-                    c.strokeStyle = `rgba(${LIGHT.ink},.42)`;
+                    c.globalAlpha = .42;
+                    c.strokeStyle = INK;
                     c.lineWidth = .8;
                     c.beginPath();
                     c.arc(px, py, s.r * 2.5, 0, TAU);
@@ -508,9 +564,9 @@ export class SkyEngine {
                     c.lineTo(px, py + len);
                     c.stroke();
                 }
-                c.globalAlpha = 1;
             }
         }
+        c.globalAlpha = 1;
     }
 
     private drawShoots(dt: number): void {
@@ -648,13 +704,13 @@ export class SkyEngine {
                     c.stroke();
                 }
             } else {
-                c.shadowColor = main ? DARK.mainGlow : DARK.ptGlow;
-                c.shadowBlur = main ? 18 : 10;
+                this.halos ??= {main: haloSprite(DARK.mainHalo), pt: haloSprite(DARK.ptHalo)};
+                const reach = (main ? 27 : 15) + r;
+                c.drawImage(main ? this.halos.main : this.halos.pt, p[0] - reach, p[1] - reach, reach * 2, reach * 2);
                 c.fillStyle = main ? DARK.main : DARK.pt;
                 c.beginPath();
                 c.arc(p[0], p[1], r, 0, TAU);
                 c.fill();
-                c.shadowBlur = 0;
                 if (main) {
                     const len = 11 * kk;
                     c.strokeStyle = DARK.main;
@@ -684,27 +740,80 @@ export class SkyEngine {
         c.restore();
     }
 
+    private readonly onScroll = (): void => {
+        this.awake = performance.now() + SCROLL_WAKE;
+    };
+
+    private schedule(idle: boolean): void {
+        this.paced = idle;
+        if (idle) {
+            this.timer = window.setTimeout(() => {
+                this.raf = requestAnimationFrame(this.frame);
+            }, IDLE_WAIT);
+        } else {
+            this.raf = requestAnimationFrame(this.frame);
+        }
+    }
+
+    private watch(ms: number, slow: number): void {
+        if (this.quality >= QUALITY.length - 1 || ms > 250) {
+            return;
+        }
+        this.samples++;
+        if (ms > slow) {
+            this.slow++;
+        }
+        if (this.samples < WINDOW) {
+            return;
+        }
+        if (this.slow > WINDOW * .6) {
+            this.quality++;
+            this.resize();
+        }
+        this.samples = 0;
+        this.slow = 0;
+    }
+
+    private applyDrift(): void {
+        if (!this.drift.length || (Math.abs(this.px - this.lastPx) <= .004 && Math.abs(this.py - this.lastPy) <= .004)) {
+            return;
+        }
+        this.lastPx = this.px;
+        this.lastPy = this.py;
+        for (let i = 0; i < this.drift.length; i++) {
+            const el = this.drift[i];
+            if (el instanceof HTMLElement) {
+                el.style.setProperty("--px", this.px.toFixed(3));
+                el.style.setProperty("--py", this.py.toFixed(3));
+            }
+        }
+    }
+
     private readonly frame = (now: number): void => {
         if (!this.alive) {
             return;
         }
-        this.raf = requestAnimationFrame(this.frame);
         if (document.hidden) {
             this.last = now;
+            this.schedule(false);
             return;
         }
-        const rdt = Math.min(1, (now - this.last) / 1000 || .016);
+        const paced = this.paced;
+        const elapsed = now - this.last;
+        const rdt = Math.min(1, elapsed / 1000 || .016);
         const dt = Math.min(.05, rdt);
         this.last = now;
-        this.frames++;
         const settled = Math.abs(this.mixTarget - this.mix) < .004;
         const scroll = this.scroller.scrollTop;
-        const still = !this.dirty && settled && scroll === this.scroll && (this.con?.p ?? 1) >= 1 && !this.ticks.size;
+        const still = !this.dirty && settled && scroll === this.scroll && (this.con?.p ?? 1) >= 1;
         if (this.reduced && still) {
+            this.ticks.forEach((tick) => tick(now, dt));
+            this.schedule(now >= this.awake);
             return;
         }
         if (!this.reduced) {
             this.time += dt;
+            this.watch(elapsed, paced ? SLOW_IDLE : SLOW_FRAME);
         }
         this.px += (this.tx - this.px) * Math.min(1, dt * 4);
         this.py += (this.ty - this.py) * Math.min(1, dt * 4);
@@ -720,23 +829,30 @@ export class SkyEngine {
         this.offY += (this.offTargetY - this.offY) * Math.min(1, dt * 2.2);
         this.scroll = scroll;
         this.updateSun(this.reduced ? 1 : dt);
-        if (Math.abs(this.px - this.lastPx) > .004 || Math.abs(this.py - this.lastPy) > .004) {
-            this.lastPx = this.px;
-            this.lastPy = this.py;
-            this.root.style.setProperty("--px", this.px.toFixed(3));
-            this.root.style.setProperty("--py", this.py.toFixed(3));
-        }
-        if (this.frames % 2 === 0 || this.dirty) {
+        this.applyDrift();
+        const moving = !still || this.reduced || this.sunMoving || this.warp > 0 || this.warpTarget > 0
+            || this.shoots.length > 0 || this.sparks.length > 0
+            || Math.abs(this.tx - this.px) > .002 || Math.abs(this.ty - this.py) > .002
+            || Math.abs(this.offTargetX - this.offX) > .002 || Math.abs(this.offTargetY - this.offY) > .002;
+        this.nebulaLag += rdt;
+        this.starsLag += rdt;
+        if (this.dirty || this.nebulaLag >= (moving ? BUSY_NEBULA : QUALITY[this.quality].idle)) {
+            this.nebulaLag = 0;
             this.drawNebula();
         }
-        const c = this.ctx;
-        c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-        c.clearRect(0, 0, this.w, this.h);
-        this.drawEcliptic();
-        this.drawStars(now, dt);
-        this.drawConstellation(now, dt);
-        this.drawShoots(dt);
+        if (this.dirty || this.starsLag >= (moving ? FULL_RATE : IDLE_STARS)) {
+            const step = Math.min(.1, this.starsLag);
+            this.starsLag = 0;
+            const c = this.ctx;
+            c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+            c.clearRect(0, 0, this.w, this.h);
+            this.drawEcliptic();
+            this.drawStars(now, step);
+            this.drawConstellation(now, step);
+            this.drawShoots(step);
+        }
         this.ticks.forEach((tick) => tick(now, dt));
         this.dirty = false;
+        this.schedule(!moving && now >= this.awake);
     };
 }
