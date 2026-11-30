@@ -466,7 +466,7 @@ body { background: #03101a; }
     .cz-asc { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 34px; }
     .cz-step { margin-bottom: 0; }
     .cz-voy { grid-template-columns: 1fr; }
-    .cz-rail { top: calc(var(--cz-navh) + 6px); z-index: 2; display: flex; gap: 6px; padding: 8px; border-radius: var(--cz-pill); background: color-mix(in srgb, var(--cz-bg) 94%, transparent); border: 1px solid var(--cz-line); overflow-x: auto; scrollbar-width: none; }
+    .cz-rail { top: calc(var(--cz-navh) + 6px); z-index: 2; display: flex; gap: 6px; padding: 8px; border-radius: var(--cz-pill); background: color-mix(in srgb, var(--cz-bg) 98%, transparent); border: 1px solid var(--cz-line); overflow-x: auto; scrollbar-width: none; }
     .cz-rail::before, .cz-rail::after, .cz-way::before { display: none; }
     .cz-way { padding: 6px 12px; border-radius: var(--cz-pill); white-space: nowrap; }
     .cz-way span { display: none; }
