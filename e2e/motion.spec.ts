@@ -40,6 +40,30 @@ test.describe("automatic motion", () => {
         await expect(page.locator(".cz-root")).toHaveClass(/cz-lite/);
     });
 
+    test("E2E-MOTION-10 the software WebGL probe is kept for the session", async ({page}) => {
+        await stubDevice(page, {cores: 8, memory: 8, renderer: "Google SwiftShader"});
+        await page.goto("/");
+        await expect(page.locator(".cz-root")).toHaveClass(/cz-lite/);
+        expect(await page.evaluate(() => window.sessionStorage.getItem("wbl-soft-gl"))).toBe("1");
+        await page.evaluate(() => window.sessionStorage.setItem("wbl-soft-gl", "0"));
+        await page.reload();
+        await expect(page.locator(".cz-root")).not.toHaveClass(/cz-lite/);
+    });
+
+    test("E2E-MOTION-11 the probe still runs without session storage", async ({page}) => {
+        await stubDevice(page, {cores: 8, memory: 8, renderer: "Google SwiftShader"});
+        await page.addInitScript(() => {
+            Object.defineProperty(window, "sessionStorage", {
+                configurable: true,
+                get: () => {
+                    throw new DOMException("blocked", "SecurityError");
+                },
+            });
+        });
+        await page.goto("/");
+        await expect(page.locator(".cz-root")).toHaveClass(/cz-lite/);
+    });
+
     test("E2E-MOTION-04 slow frames switch to the lite mode", async ({page}) => {
         test.setTimeout(90_000);
         await stubDevice(page, {cores: 8, memory: 8});
