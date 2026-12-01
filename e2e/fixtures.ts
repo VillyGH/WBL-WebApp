@@ -25,7 +25,25 @@ const CORS = {
 };
 const GAME_STUB = "<!doctype html><html lang=\"en\"><head><title>game</title></head><body></body></html>";
 
-export const test = base.extend<{ formspree: Formspree }>({
+export type MotionChoice = "auto" | "full" | "lite";
+
+export const MOTION_KEY = "wbl-motion";
+
+export const test = base.extend<{ formspree: Formspree; motion: MotionChoice; motionChoice: void }>({
+    motion: ["full", {option: true}],
+    motionChoice: [
+        async ({context, motion}, use) => {
+            if (motion !== "auto") {
+                await context.addInitScript(([key, value]) => {
+                    if (!window.localStorage.getItem(key)) {
+                        window.localStorage.setItem(key, value);
+                    }
+                }, [MOTION_KEY, motion]);
+            }
+            await use();
+        },
+        {auto: true},
+    ],
     formspree: [
         async ({context}, use) => {
             let release: () => void = () => undefined;

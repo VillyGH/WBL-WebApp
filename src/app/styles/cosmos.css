@@ -79,7 +79,8 @@ body { background: #03101a; }
   .cz-tool { all: unset; box-sizing: border-box; cursor: pointer; height: 36px; min-width: 36px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--cz-pill); border: 1px solid var(--cz-line); color: var(--cz-ink); font: 500 12px var(--cz-mono); letter-spacing: .06em; transition: border-color .3s, background-color .3s, rotate .6s var(--cz-ease); }
   .cz-tool:hover { border-color: var(--cz-accent); background: color-mix(in srgb, var(--cz-accent) 12%, transparent); }
   .cz-mode:hover { rotate: 40deg; }
-  .cz-mode svg { width: 16px; height: 16px; }
+  .cz-mode svg, .cz-motion svg { width: 16px; height: 16px; }
+  .cz-motion[aria-pressed="true"] svg { color: var(--cz-accent); }
   .cz-burger { display: none; flex-direction: column; gap: 5px; }
   .cz-burger i { display: block; width: 16px; height: 1.5px; background: currentColor; transition: translate .35s var(--cz-ease), rotate .35s var(--cz-ease); }
   &.cz-menu-open .cz-burger i:first-child { translate: 0 3.25px; rotate: 45deg; }
@@ -441,6 +442,12 @@ body { background: #03101a; }
   &.cz-reduced [data-rv], &.cz-reduced .cz-tasks li, &.cz-reduced .cz-skills li { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; filter: none; }
   &.cz-reduced .cz-gr-bar { scale: 1 1; }
   &.cz-reduced .cz-planet { scale: 1; opacity: 1; }
+
+  /* ---------- mode allégé ---------- */
+  &.cz-lite .cz-nav.cz-scrolled { backdrop-filter: none; background: color-mix(in srgb, var(--cz-bg) 94%, transparent); }
+  &.cz-lite .cz-menu { backdrop-filter: none; background: var(--cz-bg); }
+  &.cz-lite .cz-halo { display: none; }
+  &.cz-lite .cz-card-a:hover { will-change: auto; }
 
   /* ---------- étroit ---------- */
   @container stage (max-width: 980px) {

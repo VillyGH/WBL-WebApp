@@ -10,6 +10,9 @@
     "menu": "Menu",
     "home": "Accueil",
     "homeLabel": "Accueil — William Blanchet Lafrenière",
+    "motion": "Animations du site",
+    "motionOn": "Animations activées — cliquer pour le mode allégé",
+    "motionOff": "Mode allégé — cliquer pour activer les animations",
     "mode": "Basculer entre le mode sombre et le mode clair",
     "lang": "English version",
     "langShort": "EN"

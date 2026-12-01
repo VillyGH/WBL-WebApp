@@ -63,7 +63,9 @@ export interface SkyOptions {
     stars: HTMLCanvasElement;
     scroller: HTMLElement;
     reduced: boolean;
+    lite?: boolean;
     mode: Mode;
+    onStruggle?: () => void;
 }
 
 const TAU = Math.PI * 2;
@@ -158,6 +160,8 @@ export class SkyEngine {
     private readonly starsCanvas: HTMLCanvasElement;
     private readonly scroller: HTMLElement;
     private readonly reduced: boolean;
+    private readonly lite: boolean;
+    private readonly onStruggle: (() => void) | undefined;
     private readonly ctx: CanvasRenderingContext2D;
     private readonly uniforms: Partial<Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>> = {};
     private readonly observer: ResizeObserver;
@@ -214,6 +218,12 @@ export class SkyEngine {
         this.starsCanvas = options.stars;
         this.scroller = options.scroller;
         this.reduced = options.reduced;
+        this.lite = !!options.lite;
+        this.onStruggle = options.onStruggle;
+        if (this.lite) {
+            this.quality = QUALITY.length - 1;
+            this.locked = true;
+        }
         this.mix = this.mixTarget = options.mode === "light" ? 1 : 0;
         const ctx = this.starsCanvas.getContext("2d");
         if (!ctx) {
@@ -779,10 +789,14 @@ export class SkyEngine {
             this.quality--;
             this.locked = true;
             this.resize();
+            this.onStruggle?.();
         } else if (late && this.quality < QUALITY.length - 1) {
             this.trial = load;
             this.quality++;
             this.resize();
+        } else if (late) {
+            this.locked = true;
+            this.onStruggle?.();
         } else {
             this.trial = 0;
         }
@@ -821,7 +835,7 @@ export class SkyEngine {
         const dt = Math.min(.05, rdt);
         this.last = now;
         const settled = Math.abs(this.mixTarget - this.mix) < .004;
-        const scroll = this.scroller.scrollTop;
+        const scroll = this.lite ? 0 : this.scroller.scrollTop;
         const still = !this.dirty && settled && scroll === this.scroll && (this.con?.p ?? 1) >= 1;
         if (this.reduced && still) {
             this.ticks.forEach((tick) => tick(now, dt));

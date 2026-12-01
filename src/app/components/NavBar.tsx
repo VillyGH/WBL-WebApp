@@ -8,11 +8,13 @@ import {Go} from "./Common";
 interface NavBarProps {
     scrolled: boolean;
     menuOpen: boolean;
+    animated: boolean;
     onMenu: (open: boolean) => void;
     onMode: (mode: Mode) => void;
+    onMotion: () => void;
 }
 
-export function NavBar({scrolled, menuOpen, onMenu, onMode}: NavBarProps) {
+export function NavBar({scrolled, menuOpen, animated, onMenu, onMode, onMotion}: NavBarProps) {
     const {t, i18n} = useTranslation();
     const {mode, page} = useApp();
     const linksRef = useRef<HTMLElement>(null);
@@ -63,6 +65,14 @@ export function NavBar({scrolled, menuOpen, onMenu, onMode}: NavBarProps) {
                     <button aria-label={t("nav.lang")} className="cz-tool cz-lang" title={t("nav.lang")} type="button"
                             onClick={() => void i18n.changeLanguage(language === "fr" ? "en" : "fr")}>
                         {t("nav.langShort")}
+                    </button>
+                    <button aria-label={t("nav.motion")} aria-pressed={animated} className="cz-tool cz-motion"
+                            title={t(animated ? "nav.motionOn" : "nav.motionOff")} type="button" onClick={onMotion}>
+                        <svg aria-hidden="true" fill="none" stroke="currentColor" strokeLinecap="round"
+                             strokeLinejoin="round" strokeWidth="1.6" viewBox="0 0 24 24">
+                            <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z"/>
+                            {!animated && <path d="M4 20L20 4"/>}
+                        </svg>
                     </button>
                     <button aria-label={t("nav.mode")} className="cz-tool cz-mode" title={t("nav.mode")} type="button"
                             onClick={() => onMode(mode === "dark" ? "light" : "dark")}>

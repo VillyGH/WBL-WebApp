@@ -10,6 +10,9 @@
     "menu": "Menu",
     "home": "Home",
     "homeLabel": "Home — William Blanchet Lafrenière",
+    "motion": "Site animations",
+    "motionOn": "Animations on — click for the lite mode",
+    "motionOff": "Lite mode — click to turn animations on",
     "mode": "Switch between dark and light mode",
     "lang": "Version française",
     "langShort": "FR"

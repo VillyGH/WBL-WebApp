@@ -98,7 +98,7 @@ test.describe("navigation", () => {
     });
 
     test.describe("reduced motion", () => {
-        test.use({reducedMotion: "reduce"});
+        test.use({reducedMotion: "reduce", motion: "auto"});
 
         test("E2E-MOTION-01 navigation skips the transition phase", async ({page}) => {
             await page.addInitScript(() => {

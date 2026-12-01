@@ -6,6 +6,7 @@ import {Footer} from "./components/Footer";
 import {NavBar} from "./components/NavBar";
 import {NAME, pageFromPath} from "./data/site";
 import {usePageMotion} from "./hooks/usePageMotion";
+import {detectLowEnd, type MotionChoice, readMotion, storeMotion} from "./motion";
 import {About} from "./pages/About";
 import {Contact} from "./pages/Contact";
 import {Experience} from "./pages/Experience";
@@ -52,7 +53,12 @@ function initialMode(): Mode {
 export function App() {
     const location = useLocation();
     const {t, i18n} = useTranslation();
-    const reduced = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+    const systemReduced = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+    const lowEnd = useMemo(detectLowEnd, []);
+    const [motion, setMotion] = useState<MotionChoice>(readMotion);
+    const [struggling, setStruggling] = useState(false);
+    const lite = motion === "lite" || (motion === "auto" && (lowEnd || struggling));
+    const reduced = motion !== "full" && (lite || systemReduced);
     const [mode, setMode] = useState<Mode>(initialMode);
     const [shown, setShown] = useState(location.pathname);
     const [phase, setPhase] = useState<Phase>("pre");
@@ -66,6 +72,7 @@ export function App() {
     const pageRef = useRef<HTMLDivElement>(null);
     const progressRef = useRef<HTMLDivElement>(null);
     const modeRef = useRef(mode);
+    const motionRef = useRef(motion);
     const page = pageFromPath(shown);
     const label = t(`pages.${page}`);
     const Page = PAGES[page];
@@ -77,13 +84,25 @@ export function App() {
         if (!root || !nebula || !stars || !scroller) {
             return;
         }
-        const engine = new SkyEngine({root, nebula, stars, scroller, reduced, mode: modeRef.current});
+        const onStruggle = (): void => {
+            if (motionRef.current === "auto") {
+                setStruggling(true);
+            }
+        };
+        const engine = new SkyEngine({root, nebula, stars, scroller, reduced, lite, mode: modeRef.current, onStruggle});
         setSky(engine);
         return () => {
             engine.destroy();
             setSky(null);
         };
-    }, [scroller, reduced]);
+    }, [scroller, reduced, lite]);
+
+    const onMotion = useCallback(() => {
+        const next: MotionChoice = reduced ? "full" : "lite";
+        motionRef.current = next;
+        storeMotion(next);
+        setMotion(next);
+    }, [reduced]);
 
     useEffect(() => {
         if (location.pathname === shown) {
@@ -152,7 +171,7 @@ export function App() {
     usePageMotion({root: rootRef, scroller, page: pageRef, progress: progressRef, reduced, pageKey: shown, onScrolled});
 
     const state = useMemo<AppState>(() => ({sky, scroller, reduced, mode, page}), [sky, scroller, reduced, mode, page]);
-    const rootClass = ["cz-root", reduced ? "cz-reduced" : "", menuOpen ? "cz-menu-open" : ""].filter(Boolean).join(" ");
+    const rootClass = ["cz-root", reduced ? "cz-reduced" : "", lite ? "cz-lite" : "", menuOpen ? "cz-menu-open" : ""].filter(Boolean).join(" ");
     const pageClass = phase === "idle" ? "cz-page" : `cz-page cz-${phase}`;
 
     return (
@@ -170,7 +189,8 @@ export function App() {
                     </main>
                     <Footer/>
                 </div>
-                <NavBar menuOpen={menuOpen} onMenu={setMenuOpen} onMode={setMode} scrolled={scrolled}/>
+                <NavBar animated={!reduced} menuOpen={menuOpen} onMenu={setMenuOpen} onMode={setMode} onMotion={onMotion}
+                        scrolled={scrolled}/>
                 <div aria-hidden="true" className="cz-progress" ref={progressRef}><i/></div>
             </div>
         </AppContext.Provider>
