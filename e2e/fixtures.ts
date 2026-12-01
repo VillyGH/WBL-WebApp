@@ -1,5 +1,6 @@
 import {expect, type Locator, type Page, type Route, test as base} from "@playwright/test";
 import {CONTACT_ENDPOINT, NAME} from "./data";
+import {MOTION_KEY, type MotionChoice} from "../src/app/motion";
 import {type Lang, tr} from "./i18n";
 
 export type FormspreeMode = "ok" | "error" | "abort" | "gated";
@@ -25,9 +26,29 @@ const CORS = {
 };
 const GAME_STUB = "<!doctype html><html lang=\"en\"><head><title>game</title></head><body></body></html>";
 
-export type MotionChoice = "auto" | "full" | "lite";
+export {MOTION_KEY};
 
-export const MOTION_KEY = "wbl-motion";
+export interface DeviceStub {
+    cores: number;
+    memory: number;
+    renderer?: string;
+    saveData?: boolean;
+}
+
+const UNMASKED_RENDERER = 0x9246;
+const RENDERER = 0x1F01;
+
+export async function stubDevice(page: Page, {cores, memory, renderer = "Test GPU", saveData = false}: DeviceStub): Promise<void> {
+    await page.addInitScript(([c, m, gpu, save, unmasked, plain]) => {
+        Object.defineProperty(Navigator.prototype, "hardwareConcurrency", {configurable: true, get: () => c});
+        Object.defineProperty(Navigator.prototype, "deviceMemory", {configurable: true, get: () => m});
+        Object.defineProperty(Navigator.prototype, "connection", {configurable: true, get: () => ({saveData: save})});
+        const original = WebGLRenderingContext.prototype.getParameter;
+        WebGLRenderingContext.prototype.getParameter = function (this: WebGLRenderingContext, name: number) {
+            return name === unmasked || name === plain ? gpu : original.call(this, name) as unknown;
+        };
+    }, [cores, memory, renderer, saveData, UNMASKED_RENDERER, RENDERER] as const);
+}
 
 export const test = base.extend<{ formspree: Formspree; motion: MotionChoice; motionChoice: void }>({
     motion: ["full", {option: true}],

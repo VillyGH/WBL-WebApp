@@ -84,10 +84,12 @@ export function App() {
         if (!root || !nebula || !stars || !scroller) {
             return;
         }
-        const onStruggle = (): void => {
-            if (motionRef.current === "auto") {
-                setStruggling(true);
+        const onStruggle = (): boolean => {
+            if (motionRef.current !== "auto") {
+                return false;
             }
+            setStruggling(true);
+            return true;
         };
         const engine = new SkyEngine({root, nebula, stars, scroller, reduced, lite, mode: modeRef.current, onStruggle});
         setSky(engine);

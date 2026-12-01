@@ -1,6 +1,7 @@
 export type MotionChoice = "auto" | "full" | "lite";
 
-const MOTION_KEY = "wbl-motion";
+export const MOTION_KEY = "wbl-motion";
+const SOFTWARE_GL_KEY = "wbl-soft-gl";
 const SOFTWARE_GL = /swiftshader|llvmpipe|softpipe|software|basic render/i;
 
 interface DeviceHints {
@@ -32,6 +33,20 @@ export function storeMotion(choice: MotionChoice): void {
     }
 }
 
+function cachedSoftwareGl(): boolean {
+    try {
+        const cached = window.sessionStorage.getItem(SOFTWARE_GL_KEY);
+        if (cached === "1" || cached === "0") {
+            return cached === "1";
+        }
+        const soft = softwareGl();
+        window.sessionStorage.setItem(SOFTWARE_GL_KEY, soft ? "1" : "0");
+        return soft;
+    } catch (_error) {
+        return softwareGl();
+    }
+}
+
 function softwareGl(): boolean {
     try {
         const canvas = document.createElement("canvas");
@@ -55,5 +70,5 @@ export function detectLowEnd(): boolean {
     if (hints.connection?.saveData || memory <= 2 || cores <= 2 || (cores <= 4 && memory <= 4)) {
         return true;
     }
-    return softwareGl();
+    return cachedSoftwareGl();
 }

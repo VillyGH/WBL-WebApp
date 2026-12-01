@@ -65,7 +65,7 @@ export interface SkyOptions {
     reduced: boolean;
     lite?: boolean;
     mode: Mode;
-    onStruggle?: () => void;
+    onStruggle?: () => boolean;
 }
 
 const TAU = Math.PI * 2;
@@ -161,7 +161,7 @@ export class SkyEngine {
     private readonly scroller: HTMLElement;
     private readonly reduced: boolean;
     private readonly lite: boolean;
-    private readonly onStruggle: (() => void) | undefined;
+    private readonly onStruggle: (() => boolean) | undefined;
     private readonly ctx: CanvasRenderingContext2D;
     private readonly uniforms: Partial<Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>> = {};
     private readonly observer: ResizeObserver;
@@ -794,9 +794,8 @@ export class SkyEngine {
             this.trial = load;
             this.quality++;
             this.resize();
-        } else if (late) {
+        } else if (late && this.onStruggle?.()) {
             this.locked = true;
-            this.onStruggle?.();
         } else {
             this.trial = 0;
         }

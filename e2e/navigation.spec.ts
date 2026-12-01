@@ -1,6 +1,6 @@
 import type {Page} from "@playwright/test";
 import {NAME, NAV_ROUTES} from "./data";
-import {expect, mainNav, navLink, test, titleOf} from "./fixtures";
+import {expect, mainNav, navLink, stubDevice, test, titleOf} from "./fixtures";
 import {tr} from "./i18n";
 
 const h1 = (page: Page) => page.getByRole("heading", {level: 1});
@@ -112,8 +112,10 @@ test.describe("navigation", () => {
                     }
                 }).observe(document, {subtree: true, attributes: true, attributeFilter: ["class"]});
             });
+            await stubDevice(page, {cores: 8, memory: 8});
             await page.goto("/");
             await expect(page.locator(".cz-root")).toHaveClass(/cz-reduced/);
+            await expect(page.locator(".cz-root")).not.toHaveClass(/cz-lite/);
             await navLink(page, "projets").click();
             await expect(page).toHaveTitle(titleOf("fr", "projets"));
             await expect(h1(page)).toHaveText(tr("fr", "projects.title"));
