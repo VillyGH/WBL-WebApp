@@ -71,7 +71,7 @@ export interface SkyOptions {
 const TAU = Math.PI * 2;
 const MONO = "'DM Mono', monospace";
 const NARROW = 820;
-const FULL_RATE = .0105;
+const FULL_RATE = .0125;
 const IDLE_STARS = .025;
 const BUSY_NEBULA = .031;
 const SLOW_FRAME = 24;
@@ -83,10 +83,12 @@ const WINDOW = 150;
 const KEEP = .85;
 
 const QUALITY = [
-    {pixels: 3.2e6, dpr: 2, scale: .42, width: 760, idle: .048},
-    {pixels: 2.2e6, dpr: 1.5, scale: .32, width: 560, idle: .064},
-    {pixels: 1.6e6, dpr: 1.25, scale: .24, width: 420, idle: .08},
+    {pixels: 2.6e6, dpr: 1.5, scale: .34, width: 620, idle: .05},
+    {pixels: 2e6, dpr: 1.25, scale: .27, width: 480, idle: .066},
+    {pixels: 1.5e6, dpr: 1, scale: .21, width: 380, idle: .08},
 ];
+const STAR_AREA = 4800;
+const DOT = 16;
 
 const SKY = {
     d: {bg: "#03101a", a: "#0a3448", b: "#105460", c: [.5, .34, .12] as Rgb, vig: 1, disc: "#01060b"},
@@ -134,6 +136,19 @@ function haloSprite(rgb: string): HTMLCanvasElement {
         });
         c.fillStyle = gradient;
         c.fillRect(0, 0, size, size);
+    }
+    return sprite;
+}
+
+function dotSprite(color: string): HTMLCanvasElement {
+    const sprite = document.createElement("canvas");
+    sprite.width = sprite.height = DOT;
+    const c = sprite.getContext("2d");
+    if (c) {
+        c.fillStyle = color;
+        c.beginPath();
+        c.arc(DOT / 2, DOT / 2, DOT / 2, 0, TAU);
+        c.fill();
     }
     return sprite;
 }
@@ -189,6 +204,8 @@ export class SkyEngine {
     private h = 1;
     private dpr = 1;
     private stars: Star[] = [];
+    private dots: { ink: HTMLCanvasElement; warm: HTMLCanvasElement; cool: HTMLCanvasElement } | null = null;
+    private scrollY = 0;
     private shoots: Shoot[] = [];
     private sparks: Spark[] = [];
     private warp = 0;
@@ -233,6 +250,7 @@ export class SkyEngine {
         }
         this.ctx = ctx;
         this.drift = this.root.getElementsByClassName("cz-drift");
+        this.scrollY = this.scroller.scrollTop;
         this.initGl();
         this.root.addEventListener("pointermove", this.onPointerMove);
         this.root.addEventListener("pointerleave", this.onPointerLeave);
@@ -250,6 +268,10 @@ export class SkyEngine {
 
     get isInk(): boolean {
         return this.mix > .5;
+    }
+
+    get scrollTop(): number {
+        return this.scrollY;
     }
 
     setPage(id: PageId, label: string): void {
@@ -406,7 +428,7 @@ export class SkyEngine {
         this.nebula.width = nw;
         this.nebula.height = Math.max(90, Math.round(nw * h / w));
         this.gl?.viewport(0, 0, this.nebula.width, this.nebula.height);
-        const count = clamp(Math.round(w * h / 4200), 90, 420);
+        const count = clamp(Math.round(w * h / STAR_AREA), 90, 380);
         while (this.stars.length < count) {
             this.stars.push(newStar());
         }
@@ -515,48 +537,71 @@ export class SkyEngine {
         const h = this.h;
         const ink = this.isInk;
         const warp = this.warp;
+        const hole = this.sun.pr * 1.06;
+        if (warp <= .02) {
+            this.drawStillStars(now, ink, hole);
+            return;
+        }
         const cx = w / 2;
         const cy = h / 2;
-        const hole = this.sun.pr * 1.06;
+        const spread = this.warpTarget > 0 ? .5 : 1;
+        c.strokeStyle = ink ? INK : STREAK;
         for (const s of this.stars) {
-            if (warp > .02) {
-                const dx = s.x - .5;
-                const dy = s.y - .5;
-                const l = Math.hypot(dx, dy) || .001;
-                const v = warp * dt * (.15 + s.d * 1.3);
-                s.x += dx / l * v;
-                s.y += dy / l * v;
-                if (s.x < -.05 || s.x > 1.05 || s.y < -.05 || s.y > 1.05) {
-                    const spread = this.warpTarget > 0 ? .5 : 1;
-                    s.x = .5 + (Math.random() - .5) * spread;
-                    s.y = .5 + (Math.random() - .5) * spread;
-                }
+            const dx = s.x - .5;
+            const dy = s.y - .5;
+            const l = Math.hypot(dx, dy) || .001;
+            const v = warp * dt * (.15 + s.d * 1.3);
+            s.x += dx / l * v;
+            s.y += dy / l * v;
+            if (s.x < -.05 || s.x > 1.05 || s.y < -.05 || s.y > 1.05) {
+                s.x = .5 + (Math.random() - .5) * spread;
+                s.y = .5 + (Math.random() - .5) * spread;
             }
-            let px = s.x * w - this.px * 26 * s.d;
-            let py = s.y * h - this.py * 18 * s.d - this.scroll * .12 * s.d;
-            px = ((px % w) + w) % w;
-            py = ((py % h) + h) % h;
+            const px = this.starPx(s, w);
+            const py = this.starPy(s, h);
             if (Math.hypot(px - this.sun.px, py - this.sun.py) < hole) {
                 continue;
             }
-            if (warp > .02) {
-                const length = warp * (14 + 150 * s.d);
-                const ux = px - cx;
-                const uy = py - cy;
-                const ll = Math.hypot(ux, uy) || 1;
-                c.globalAlpha = ink ? .15 + .5 * s.d : .3 + .55 * s.d;
-                c.strokeStyle = ink ? INK : STREAK;
-                c.lineWidth = s.r * .9;
-                c.beginPath();
-                c.moveTo(px, py);
-                c.lineTo(px - ux / ll * length, py - uy / ll * length);
-                c.stroke();
-            } else if (ink) {
+            const length = warp * (14 + 150 * s.d);
+            const ux = px - cx;
+            const uy = py - cy;
+            const ll = Math.hypot(ux, uy) || 1;
+            c.globalAlpha = ink ? .15 + .5 * s.d : .3 + .55 * s.d;
+            c.lineWidth = s.r * .9;
+            c.beginPath();
+            c.moveTo(px, py);
+            c.lineTo(px - ux / ll * length, py - uy / ll * length);
+            c.stroke();
+        }
+        c.globalAlpha = 1;
+    }
+
+    private starPx(s: Star, w: number): number {
+        const px = s.x * w - this.px * 26 * s.d;
+        return ((px % w) + w) % w;
+    }
+
+    private starPy(s: Star, h: number): number {
+        const py = s.y * h - this.py * 18 * s.d - this.scroll * .12 * s.d;
+        return ((py % h) + h) % h;
+    }
+
+    private drawStillStars(now: number, ink: boolean, hole: number): void {
+        const c = this.ctx;
+        const twinkles = !ink && !this.reduced;
+        const t = now * .001;
+        this.dots ??= {ink: dotSprite(INK), warm: dotSprite(DARK.warm), cool: dotSprite(DARK.cool)};
+        const dots = this.dots;
+        for (const s of this.stars) {
+            const px = this.starPx(s, this.w);
+            const py = this.starPy(s, this.h);
+            if (Math.hypot(px - this.sun.px, py - this.sun.py) < hole) {
+                continue;
+            }
+            if (ink) {
+                const r = s.r * .85;
                 c.globalAlpha = .22 + .5 * s.d;
-                c.fillStyle = INK;
-                c.beginPath();
-                c.arc(px, py, s.r * .85, 0, TAU);
-                c.fill();
+                c.drawImage(dots.ink, px - r, py - r, r * 2, r * 2);
                 if (s.big) {
                     c.globalAlpha = .42;
                     c.strokeStyle = INK;
@@ -565,23 +610,21 @@ export class SkyEngine {
                     c.arc(px, py, s.r * 2.5, 0, TAU);
                     c.stroke();
                 }
-            } else {
-                const twinkle = this.reduced ? .85 : .55 + .45 * Math.sin(now * .001 * s.sp + s.ph);
-                c.globalAlpha = twinkle * (.3 + .7 * s.d);
-                c.fillStyle = c.strokeStyle = s.warm ? DARK.warm : DARK.cool;
+                continue;
+            }
+            const twinkle = twinkles ? .55 + .45 * Math.sin(t * s.sp + s.ph) : .85;
+            c.globalAlpha = twinkle * (.3 + .7 * s.d);
+            c.drawImage(s.warm ? dots.warm : dots.cool, px - s.r, py - s.r, s.r * 2, s.r * 2);
+            if (s.big) {
+                const len = s.r * 5 * twinkle;
+                c.strokeStyle = s.warm ? DARK.warm : DARK.cool;
+                c.lineWidth = .7;
                 c.beginPath();
-                c.arc(px, py, s.r, 0, TAU);
-                c.fill();
-                if (s.big) {
-                    const len = s.r * 5 * twinkle;
-                    c.lineWidth = .7;
-                    c.beginPath();
-                    c.moveTo(px - len, py);
-                    c.lineTo(px + len, py);
-                    c.moveTo(px, py - len);
-                    c.lineTo(px, py + len);
-                    c.stroke();
-                }
+                c.moveTo(px - len, py);
+                c.lineTo(px + len, py);
+                c.moveTo(px, py - len);
+                c.lineTo(px, py + len);
+                c.stroke();
             }
         }
         c.globalAlpha = 1;
@@ -758,7 +801,10 @@ export class SkyEngine {
         c.restore();
     }
 
-    private readonly onScroll = (): void => {
+    private readonly onScroll = (e: Event): void => {
+        if (e.target === this.scroller) {
+            this.scrollY = this.scroller.scrollTop;
+        }
         this.awake = Math.max(this.awake, performance.now() + SCROLL_WAKE);
     };
 
@@ -836,7 +882,7 @@ export class SkyEngine {
         const dt = Math.min(.05, rdt);
         this.last = now;
         const settled = Math.abs(this.mixTarget - this.mix) < .004;
-        const scroll = this.lite ? 0 : this.scroller.scrollTop;
+        const scroll = this.lite ? 0 : this.scrollY;
         const still = !this.dirty && settled && scroll === this.scroll && (this.con?.p ?? 1) >= 1;
         if (this.reduced && still) {
             this.ticks.forEach((tick) => tick(now, dt));
