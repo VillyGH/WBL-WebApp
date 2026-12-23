@@ -96,7 +96,7 @@ export function About() {
                                     <p className="cz-chap-text">{t(`about.chapters.${id}.text`)}</p>
                                     {skills.length ? (
                                         <ul aria-label={t("about.skills")} className="cz-skills">
-                                            {skills.map((skill, j) => <li key={skill} style={vars({"--i": j})}>{skill}</li>)}
+                                            {skills.map((skill, j) => <li key={`${j}-${skill}`}style={vars({"--i": j})}>{skill}</li>)}
                                         </ul>
                                     ) : null}
                                 </div>

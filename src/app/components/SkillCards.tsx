@@ -18,7 +18,7 @@ export function SkillCards() {
                         </p>
                         <h3>{t(`skills.${id}.title`)}</h3>
                         <ul className="cz-tags">
-                            {items.map((item, i) => <li key={item} style={vars({"--i": i})}>{item}</li>)}
+                            {items.map((item, i) => <li key={`${i}-${item}`}style={vars({"--i": i})}>{item}</li>)}
                         </ul>
                     </article>
                 );
