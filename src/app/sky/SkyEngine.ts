@@ -223,6 +223,8 @@ export class SkyEngine {
         if (this.lite) {
             this.quality = QUALITY.length - 1;
             this.locked = true;
+        } else if (window.matchMedia("(pointer: coarse)").matches) {
+            this.quality = 1;
         }
         this.mix = this.mixTarget = options.mode === "light" ? 1 : 0;
         const ctx = this.starsCanvas.getContext("2d");

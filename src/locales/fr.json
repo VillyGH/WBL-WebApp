@@ -38,6 +38,8 @@
     "scroll": "Défiler",
     "githubTitle": "Activité GitHub",
     "skillsTitle": "Compétences",
+    "skillsCount_one": "{{count}} outil",
+    "skillsCount_other": "{{count}} outils",
     "featTitle": "Projets en vedette",
     "allProjects": "Les {{count}} projets",
     "awardsTitle": "Distinctions",

@@ -3,7 +3,7 @@ import type {TFunction} from "i18next";
 import {Link, useLocation} from "react-router-dom";
 import {useApp, vars} from "../AppContext";
 import {PATHS} from "../data/site";
-import {CONSTELLATIONS, type PageId} from "../sky/constellations";
+import type {PageId} from "../sky/constellations";
 
 type InternalPage = Exclude<PageId, "introuvable">;
 
@@ -77,20 +77,42 @@ export function PageHead({eyebrow, title}: { eyebrow: string; title: string }) {
     );
 }
 
-export function Glyph({id}: { id: PageId }) {
-    const c = CONSTELLATIONS[id];
-    const x = (p: [number, number]): string => (p[0] * 100).toFixed(1);
-    const y = (p: [number, number]): string => (p[1] * 62).toFixed(1);
+export type JourneyPage = "experience" | "etudes" | "groupes" | "apropos";
+
+const ICONS: Record<JourneyPage, ReactNode> = {
+    experience: (
+        <>
+            <rect height="13" rx="2" width="18" x="3" y="7"/>
+            <path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18M11 12.5v2h2v-2"/>
+        </>
+    ),
+    etudes: (
+        <>
+            <path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/>
+            <path d="M6.5 11.6v4.4c0 1.5 2.5 3 5.5 3s5.5-1.5 5.5-3v-4.4M21.5 9.5v5.5"/>
+        </>
+    ),
+    groupes: (
+        <>
+            <circle cx="9" cy="8.5" r="3"/>
+            <path d="M3.5 19.5c0-3 2.5-5.4 5.5-5.4s5.5 2.4 5.5 5.4"/>
+            <circle cx="16.8" cy="9.4" r="2.4"/>
+            <path d="M16 14.3c2.6.3 4.5 2.4 4.5 5.2"/>
+        </>
+    ),
+    apropos: (
+        <>
+            <circle cx="12" cy="12" r="8.5"/>
+            <path d="m15.4 8.6-2.1 4.7-4.7 2.1 2.1-4.7z"/>
+        </>
+    ),
+};
+
+export function PageIcon({id}: { id: JourneyPage }) {
     return (
-        <svg aria-hidden="true" className="cz-glyph" viewBox="-6 -6 112 74">
-            {c.edges.map((e, i) => (
-                <line key={`e${i}`} pathLength={1} style={vars({"--i": i})} x1={x(c.pts[e[0]])} x2={x(c.pts[e[1]])}
-                      y1={y(c.pts[e[0]])} y2={y(c.pts[e[1]])}/>
-            ))}
-            {c.pts.map((p, i) => (
-                <circle className={i === c.main ? "cz-main-star" : undefined} cx={x(p)} cy={y(p)} key={`p${i}`}
-                        r={i === c.main ? 3.2 : 1.9}/>
-            ))}
+        <svg aria-hidden="true" className="cz-door-ico" fill="none" stroke="currentColor" strokeLinecap="round"
+             strokeLinejoin="round" strokeWidth="1.5" viewBox="0 0 24 24">
+            {ICONS[id]}
         </svg>
     );
 }
@@ -106,7 +128,7 @@ export function LogoPlate({img, imgDark, alt, className}: LogoPlateProps) {
     const {mode} = useApp();
     return (
         <div className={className ? `cz-plate ${className}` : "cz-plate"} data-has-dark={imgDark ? "" : undefined}>
-            <img alt={alt} loading="lazy" src={imgDark && mode === "dark" ? imgDark : img}/>
+            <img alt={alt} decoding="async" loading="lazy" src={imgDark && mode === "dark" ? imgDark : img}/>
         </div>
     );
 }

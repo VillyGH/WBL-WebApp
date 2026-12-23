@@ -9,7 +9,7 @@ export function Experience() {
     const {t} = useTranslation();
     const boxRef = useRef<HTMLDivElement>(null);
     const years = EXPERIENCES.flatMap((experience) => experience.years);
-    useTrack(boxRef, false);
+    useTrack(boxRef);
 
     return (
         <>

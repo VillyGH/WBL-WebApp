@@ -60,6 +60,8 @@ export const DOORS = [
     {id: "apropos", path: "/apropos"},
 ] as const;
 
+export const SKILL_GROUPS = ["web", "data", "devops", "ia"] as const;
+
 export const GITHUB_ACCOUNTS = ["https://github.com/VillyGH", "https://github.com/WBLD4A"] as const;
 export const GITHUB_FACTS = ["13497", "625", "55", "6"] as const;
 export const GITHUB_YEARS = ["2021", "2022", "2023", "2024", "2025", "2026"] as const;
@@ -73,10 +75,10 @@ export const ORGANISATIONS = [
     "Commission des normes, de l'équité, de la santé et de la sécurité du travail (CNESST)",
 ] as const;
 
-export const SCHOOLS = ["École secondaire La Camaradière", "Cégep de Sainte-Foy", "Université Laval"] as const;
+export const SCHOOLS = ["Université Laval", "Cégep de Sainte-Foy", "École secondaire La Camaradière"] as const;
 
 export const EXPERIENCE_IDS = ["d4a", "coveo", "ramq", "rq", "cnesst"] as const;
-export const STUDY_IDS = ["camaradiere", "cegep", "ulaval"] as const;
+export const STUDY_IDS = ["ulaval", "cegep", "camaradiere"] as const;
 export const CHAPTER_IDS = ["debuts", "secondaire", "cegep", "universite", "aujourdhui"] as const;
 
 export const SOCIALS = [

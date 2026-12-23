@@ -1,6 +1,5 @@
 import {type RefObject, useEffect} from "react";
 import {clamp, useApp} from "../AppContext";
-import {easeInOut} from "../sky/SkyEngine";
 
 type Point = [number, number];
 
@@ -18,7 +17,7 @@ function catmull(points: Point[]): string {
     return d;
 }
 
-export function useTrack(boxRef: RefObject<HTMLElement | null>, timed: boolean): void {
+export function useTrack(boxRef: RefObject<HTMLElement | null>): void {
     const {sky, scroller, reduced} = useApp();
 
     useEffect(() => {
@@ -38,7 +37,6 @@ export function useTrack(boxRef: RefObject<HTMLElement | null>, timed: boolean):
         let length = 0;
         let fractions: number[] = [];
         let progress = reduced ? 1 : 0;
-        let startAt = -1;
 
         const center = (el: HTMLElement): Point => {
             let x = 0;
@@ -105,27 +103,16 @@ export function useTrack(boxRef: RefObject<HTMLElement | null>, timed: boolean):
             apply();
         };
 
-        const removeTick = sky.addTick((now, dt) => {
+        const removeTick = sky.addTick((_now, dt) => {
             if (!length) {
                 return;
             }
-            if (timed) {
-                if (startAt < 0) {
-                    startAt = now + 500;
-                }
-                const target = reduced ? 1 : easeInOut(clamp((now - startAt) / 2600, 0, 1));
-                if (target !== progress) {
-                    progress = target;
-                    apply();
-                }
-            } else {
-                const b = box.getBoundingClientRect();
-                const s = scroller.getBoundingClientRect();
-                const target = reduced ? 1 : clamp((s.top + s.height * .62 - b.top) / Math.max(1, b.height), 0, 1);
-                if (Math.abs(target - progress) > .0005) {
-                    progress += (target - progress) * Math.min(1, dt * 5);
-                    apply();
-                }
+            const b = box.getBoundingClientRect();
+            const s = scroller.getBoundingClientRect();
+            const target = reduced ? 1 : clamp((s.top + s.height * .62 - b.top) / Math.max(1, b.height), 0, 1);
+            if (Math.abs(target - progress) > .0005) {
+                progress += (target - progress) * Math.min(1, dt * 5);
+                apply();
             }
         });
         const observer = new ResizeObserver(layout);
@@ -137,5 +124,5 @@ export function useTrack(boxRef: RefObject<HTMLElement | null>, timed: boolean):
             observer.disconnect();
             timers.forEach((timer) => window.clearTimeout(timer));
         };
-    }, [boxRef, timed, sky, scroller, reduced]);
+    }, [boxRef, sky, scroller, reduced]);
 }

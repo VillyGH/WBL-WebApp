@@ -7,9 +7,10 @@ import {
     GITHUB_FACTS,
     GITHUB_YEARS,
     NAME,
+    SKILL_GROUPS,
 } from "./data";
 import {digitsPattern, expect, projectCard, test, titleOf} from "./fixtures";
-import {tr} from "./i18n";
+import {tr, trList} from "./i18n";
 
 test.describe("home", () => {
     test("E2E-HOME-01 hero and page identity", async ({page}) => {
@@ -86,11 +87,32 @@ test.describe("home", () => {
             await page.goBack();
             await expect(page).toHaveURL(/\/$/);
         }
+        const doors = page.locator(".cz-doors .cz-door");
+        await expect(doors).toHaveCount(DOORS.length);
+        await expect(doors.locator("svg.cz-door-ico")).toHaveCount(DOORS.length);
+        await expect(doors.locator(".cz-door-n")).toHaveText(DOORS.map((_door, index) => `0${index + 1}`));
+        await expect(page.locator(".cz-glyph")).toHaveCount(0);
         for (const door of DOORS) {
             await page.locator(".cz-doors .cz-door", {hasText: tr("fr", `pages.${door.id}`)}).click();
             await expect(page).toHaveURL(new RegExp(`${door.path}$`));
             await page.goBack();
             await expect(page).toHaveURL(/\/$/);
+        }
+    });
+
+    test("E2E-HOME-06 skills shown as domain cards", async ({page}) => {
+        await page.goto("/");
+        const cards = page.locator(".cz-skillgrid .cz-skill");
+        await expect(cards).toHaveCount(SKILL_GROUPS.length);
+        await expect(page.locator(".cz-skymap")).toHaveCount(0);
+        for (let index = 0; index < SKILL_GROUPS.length; index += 1) {
+            const id = SKILL_GROUPS[index];
+            const items = trList("fr", `skills.${id}.items`);
+            const card = cards.nth(index);
+            await expect(card.getByRole("heading", {level: 3})).toHaveText(tr("fr", `skills.${id}.title`));
+            await expect(card.locator(".cz-skill-n")).toHaveText(`0${index + 1}`);
+            await expect(card).toContainText(tr("fr", "home.skillsCount_other", {count: items.length}));
+            await expect(card.getByRole("listitem")).toHaveText(items);
         }
     });
 });

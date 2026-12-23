@@ -38,6 +38,8 @@
     "scroll": "Scroll",
     "githubTitle": "GitHub activity",
     "skillsTitle": "Skills",
+    "skillsCount_one": "{{count}} tool",
+    "skillsCount_other": "{{count}} tools",
     "featTitle": "Featured projects",
     "allProjects": "All {{count}} projects",
     "awardsTitle": "Awards",

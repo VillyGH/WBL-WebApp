@@ -1,8 +1,8 @@
 import {useTranslation} from "react-i18next";
 import {formatNumber, vars} from "../AppContext";
-import {Glyph, Go, list, Split} from "../components/Common";
+import {Go, type JourneyPage, list, PageIcon, Split} from "../components/Common";
 import {ProjectCard} from "../components/ProjectCard";
-import {SkillsMap} from "../components/SkillsMap";
+import {SkillCards} from "../components/SkillCards";
 import {AWARDS, CHAPTERS, EXPERIENCES, FEATURED, GITHUB, GROUPS, NAME, PROJECTS, STUDIES} from "../data/site";
 
 const LANGUAGE_COLORS = [
@@ -32,6 +32,16 @@ export function Home() {
         .map((group) => t(`groups.items.${group.id}.short`));
     const featured = FEATURED.map((id) => PROJECTS.find((project) => project.id === id))
         .filter((project) => project !== undefined);
+    const doors: { id: JourneyPage; text: string; meta: string }[] = [
+        {
+            id: "experience",
+            text: `${t(`experience.items.${EXPERIENCES[0].id}.role`)} — ${EXPERIENCES[0].org}`,
+            meta: t("home.doorExperience", {count: EXPERIENCES.length, from: Math.min(...years), to: Math.max(...years)}),
+        },
+        {id: "etudes", text: `${t(`studies.items.${study.id}.degree`)} — ${study.school}`, meta: `${study.from} → ${study.to}`},
+        {id: "groupes", text: activeClubs.join(" · "), meta: t("home.doorGroups", {count: GROUPS.length})},
+        {id: "apropos", text: t("home.doorAbout"), meta: t("home.doorAboutMeta", {count: CHAPTERS.length})},
+    ];
 
     return (
         <>
@@ -124,7 +134,7 @@ export function Home() {
 
             <section className="cz-sec">
                 <h2 className="cz-h2" data-rv="">{t("home.skillsTitle")}</h2>
-                <SkillsMap/>
+                <SkillCards/>
             </section>
 
             <section className="cz-sec">
@@ -155,44 +165,19 @@ export function Home() {
             <section className="cz-sec">
                 <h2 className="cz-h2" data-rv="">{t("home.mapTitle")}</h2>
                 <div className="cz-doors">
-                    <div className="cz-rvw" data-rv="orbit">
-                        <Go className="cz-door" page="experience">
-                            <Glyph id="experience"/>
-                            <b>{t("pages.experience")}</b>
-                            <span>{t(`experience.items.${EXPERIENCES[0].id}.role`)} — {EXPERIENCES[0].org}</span>
-                            <small>
-                                {t("home.doorExperience", {
-                                    count: EXPERIENCES.length,
-                                    from: Math.min(...years),
-                                    to: Math.max(...years),
-                                })}
-                            </small>
-                        </Go>
-                    </div>
-                    <div className="cz-rvw" data-rv="orbit">
-                        <Go className="cz-door" page="etudes">
-                            <Glyph id="etudes"/>
-                            <b>{t("pages.etudes")}</b>
-                            <span>{t(`studies.items.${study.id}.degree`)} — {study.school}</span>
-                            <small>{study.from} → {study.to}</small>
-                        </Go>
-                    </div>
-                    <div className="cz-rvw" data-rv="orbit">
-                        <Go className="cz-door" page="groupes">
-                            <Glyph id="groupes"/>
-                            <b>{t("pages.groupes")}</b>
-                            <span>{activeClubs.join(" · ")}</span>
-                            <small>{t("home.doorGroups", {count: GROUPS.length})}</small>
-                        </Go>
-                    </div>
-                    <div className="cz-rvw" data-rv="orbit">
-                        <Go className="cz-door" page="apropos">
-                            <Glyph id="apropos"/>
-                            <b>{t("pages.apropos")}</b>
-                            <span>{t("home.doorAbout")}</span>
-                            <small>{t("home.doorAboutMeta", {count: CHAPTERS.length})}</small>
-                        </Go>
-                    </div>
+                    {doors.map((door, i) => (
+                        <div className="cz-rvw" data-rv="" key={door.id}>
+                            <Go className="cz-door" page={door.id}>
+                                <span className="cz-door-top">
+                                    <PageIcon id={door.id}/>
+                                    <span aria-hidden="true" className="cz-door-n">{String(i + 1).padStart(2, "0")}</span>
+                                </span>
+                                <b>{t(`pages.${door.id}`)}</b>
+                                <span className="cz-door-txt">{door.text}</span>
+                                <small>{door.meta}</small>
+                            </Go>
+                        </div>
+                    ))}
                 </div>
             </section>
 

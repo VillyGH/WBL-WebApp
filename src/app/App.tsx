@@ -6,6 +6,7 @@ import {Footer} from "./components/Footer";
 import {NavBar} from "./components/NavBar";
 import {NAME, pageFromPath} from "./data/site";
 import {usePageMotion} from "./hooks/usePageMotion";
+import {useSmoothWheel} from "./hooks/useSmoothWheel";
 import {detectLowEnd, type MotionChoice, readMotion, storeMotion} from "./motion";
 import {About} from "./pages/About";
 import {Contact} from "./pages/Contact";
@@ -171,6 +172,7 @@ export function App() {
 
     const onScrolled = useCallback((value: boolean) => setScrolled(value), []);
     usePageMotion({root: rootRef, scroller, page: pageRef, progress: progressRef, reduced, pageKey: shown, onScrolled});
+    useSmoothWheel(scroller, !reduced);
 
     const state = useMemo<AppState>(() => ({sky, scroller, reduced, mode, page}), [sky, scroller, reduced, mode, page]);
     const rootClass = ["cz-root", reduced ? "cz-reduced" : "", lite ? "cz-lite" : "", menuOpen ? "cz-menu-open" : ""].filter(Boolean).join(" ");
