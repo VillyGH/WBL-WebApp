@@ -18,33 +18,53 @@ export function About() {
             return;
         }
         let frame = 0;
+        let top = scroller.scrollTop;
+        let view = 1;
+        let boxTop = 0;
+        let boxHeight = 1;
+        let tops: number[] = [];
         const sync = (): void => {
             frame = 0;
-            const view = scroller.getBoundingClientRect();
-            const line = view.top + view.height * .45;
+            const line = top + view * .45;
             let current = 0;
-            box.querySelectorAll<HTMLElement>(".cz-chap").forEach((chapter, i) => {
-                if (chapter.getBoundingClientRect().top < line) {
+            tops.forEach((at, i) => {
+                if (at < line) {
                     current = i;
                 }
             });
             setActive(current);
-            const bounds = box.getBoundingClientRect();
-            rail.style.setProperty("--vp", clamp((line - bounds.top) / Math.max(1, bounds.height), 0, 1).toFixed(3));
+            rail.style.setProperty("--vp", clamp((line - boxTop) / boxHeight, 0, 1).toFixed(3));
         };
         const schedule = (): void => {
             if (!frame) {
                 frame = requestAnimationFrame(sync);
             }
         };
-        const timer = window.setTimeout(schedule, 60);
-        scroller.addEventListener("scroll", schedule, {passive: true});
-        window.addEventListener("resize", schedule);
+        const onScroll = (): void => {
+            top = scroller.scrollTop;
+            schedule();
+        };
+        const measure = (): void => {
+            const bounds = scroller.getBoundingClientRect();
+            const origin = scroller.scrollTop - bounds.top;
+            const area = box.getBoundingClientRect();
+            top = scroller.scrollTop;
+            view = Math.max(1, bounds.height);
+            boxTop = area.top + origin;
+            boxHeight = Math.max(1, area.height);
+            tops = Array.from(box.querySelectorAll<HTMLElement>(".cz-chap"), (chapter) => chapter.getBoundingClientRect().top + origin);
+            schedule();
+        };
+        const timers = [window.setTimeout(measure, 60), window.setTimeout(measure, 900)];
+        const resize = new ResizeObserver(measure);
+        resize.observe(box);
+        resize.observe(scroller);
+        scroller.addEventListener("scroll", onScroll, {passive: true});
         return () => {
-            window.clearTimeout(timer);
+            timers.forEach((timer) => window.clearTimeout(timer));
             cancelAnimationFrame(frame);
-            scroller.removeEventListener("scroll", schedule);
-            window.removeEventListener("resize", schedule);
+            resize.disconnect();
+            scroller.removeEventListener("scroll", onScroll);
         };
     }, [scroller]);
 
