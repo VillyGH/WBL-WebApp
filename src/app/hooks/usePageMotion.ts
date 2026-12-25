@@ -100,16 +100,11 @@ export function usePageMotion({root, scroller, page, progress, reduced, pageKey,
             max = scroller.scrollHeight - scroller.clientHeight;
         };
 
-        const settle = (): void => {
-            rootEl.removeAttribute("data-scrolling");
-        };
-
         const onScroll = (): void => {
             read();
             if (!reduced) {
-                rootEl.setAttribute("data-scrolling", "");
                 window.clearTimeout(settling);
-                settling = window.setTimeout(settle, 140);
+                settling = window.setTimeout(measure, 140);
             }
             if (!frame) {
                 frame = requestAnimationFrame(pass);
@@ -205,7 +200,6 @@ export function usePageMotion({root, scroller, page, progress, reduced, pageKey,
             window.clearTimeout(scheduled);
             window.clearTimeout(settling);
             window.clearTimeout(watchdog);
-            settle();
             cancelAnimationFrame(frame);
             observer.disconnect();
             resize.disconnect();

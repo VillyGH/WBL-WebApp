@@ -71,7 +71,7 @@ export interface SkyOptions {
 const TAU = Math.PI * 2;
 const MONO = "'DM Mono', monospace";
 const NARROW = 820;
-const FULL_RATE = .0125;
+const FULL_RATE = .0105;
 const IDLE_STARS = .025;
 const BUSY_NEBULA = .031;
 const SLOW_FRAME = 24;
