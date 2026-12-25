@@ -74,6 +74,7 @@ export function usePageMotion({root, scroller, page, progress, reduced, pageKey,
         let reveals: IntersectionObserver | null = null;
         let heard = false;
         let watchdog = 0;
+        let wasHidden = document.hidden;
         try {
             reveals = new IntersectionObserver((entries) => {
                 heard = true;
@@ -127,7 +128,7 @@ export function usePageMotion({root, scroller, page, progress, reduced, pageKey,
                 const observer = reveals;
                 pending.forEach((el) => observer.observe(el));
                 reveal(pending.filter((el) => el.getBoundingClientRect().top < limit));
-                if (!heard && !watchdog && pending.length) {
+                if (!heard && !watchdog && pending.some((el) => !el.classList.contains("cz-in"))) {
                     watchdog = window.setTimeout(giveUp, 2000);
                 }
             }
@@ -141,7 +142,8 @@ export function usePageMotion({root, scroller, page, progress, reduced, pageKey,
         };
 
         const giveUp = (): void => {
-            if (document.hidden) {
+            if (document.hidden || wasHidden) {
+                wasHidden = document.hidden;
                 watchdog = window.setTimeout(giveUp, 2000);
             } else if (!heard) {
                 reveals?.disconnect();

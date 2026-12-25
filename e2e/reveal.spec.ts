@@ -110,7 +110,10 @@ test.describe("card reveal without a working observer", () => {
 test.describe("card reveal in a background tab", () => {
     test("E2E-REVEAL-07 a hidden page keeps its reveal animations for later", async ({page}) => {
         await page.addInitScript(() => {
-            Object.defineProperty(document, "hidden", {configurable: true, get: () => true});
+            Object.defineProperty(document, "hidden", {
+                configurable: true,
+                get: () => !(window as unknown as { shown?: boolean }).shown,
+            });
             Object.defineProperty(window, "IntersectionObserver", {
                 configurable: true,
                 value: class {
@@ -129,11 +132,39 @@ test.describe("card reveal in a background tab", () => {
         await expect(page.locator(".cz-grid .cz-card").first()).toHaveCSS("opacity", "1");
         await page.waitForTimeout(4000);
         await expect(page.locator(".cz-grid .cz-card").last()).toHaveCSS("opacity", "0");
+        await page.evaluate(() => {
+            (window as unknown as { shown?: boolean }).shown = true;
+        });
+        await expect.poll(() => allShown(page, ".cz-grid .cz-card"), {timeout: 10_000}).toBe(true);
+    });
+});
+
+test.describe("card reveal on a tall screen", () => {
+    test.use({viewport: {width: 1280, height: 6000}});
+
+    test("E2E-REVEAL-08 a working observer is kept when every card starts in view", async ({page}) => {
+        await page.addInitScript(() => {
+            const Native = window.IntersectionObserver;
+            const counter = window as unknown as { disconnects: number };
+            counter.disconnects = 0;
+            window.IntersectionObserver = class extends Native {
+                disconnect(): void {
+                    counter.disconnects += 1;
+                    super.disconnect();
+                }
+            };
+        });
+        await page.goto("/experience");
+        const disconnects = () => page.evaluate(() => (window as unknown as { disconnects: number }).disconnects);
+        await expect.poll(() => allShown(page, ".cz-stop-card")).toBe(true);
+        const before = await disconnects();
+        await page.waitForTimeout(4000);
+        expect(await disconnects()).toBe(before);
     });
 });
 
 test.describe("card reveal and interaction", () => {
-    test("E2E-REVEAL-05 keyboard focus never lands on a hidden card", async ({page}) => {
+    test("E2E-REVEAL-05 every card reached with the keyboard gets revealed", async ({page}) => {
         await page.goto("/projets");
         const links = page.locator(".cz-grid .cz-card-a");
         await expect(links.first()).toBeVisible();
@@ -151,7 +182,13 @@ test.describe("card reveal and interaction", () => {
             await page.goto(path);
             await expect(page.locator(cards).first()).toHaveCSS("opacity", "1");
             await page.waitForTimeout(2000);
-            const offsets = () => page.locator(cards).evaluateAll((elements) => elements.map((el) => (el as HTMLElement).offsetTop));
+            const offsets = () => page.locator(cards).evaluateAll((elements) => elements.map((element) => {
+                let top = 0;
+                for (let node: HTMLElement | null = element as HTMLElement; node; node = node.offsetParent as HTMLElement | null) {
+                    top += node.offsetTop;
+                }
+                return top;
+            }));
             const before = await offsets();
             await page.evaluate(() => {
                 const shifts: number[] = [];
