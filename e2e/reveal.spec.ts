@@ -1,0 +1,147 @@
+import type {Page} from "@playwright/test";
+import {expect, stubDevice, test} from "./fixtures";
+
+const PAGES = [
+    {path: "/projets", cards: ".cz-grid .cz-card"},
+    {path: "/experience", cards: ".cz-stop-card"},
+];
+
+const VIEWPORTS = [
+    {name: "desktop", use: {viewport: {width: 1280, height: 720}}},
+    {name: "mobile", use: {viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true}},
+];
+
+const shown = (page: Page, cards: string) => page.locator(cards).evaluateAll((elements) => elements.map((element) => {
+    const style = getComputedStyle(element);
+    return style.opacity === "1"
+        && ["none", "0px"].includes(style.translate)
+        && ["none", "1"].includes(style.scale)
+        && ["none", "0deg"].includes(style.rotate);
+}));
+
+const allShown = (page: Page, cards: string) => shown(page, cards).then((states) => states.length > 0 && states.every(Boolean));
+
+async function scrollThrough(page: Page): Promise<void> {
+    const scroller = page.locator(".cz-scroll");
+    const {step, max} = await scroller.evaluate((el) => ({step: el.clientHeight / 2, max: el.scrollHeight - el.clientHeight}));
+    for (let top = step; top < max + step; top += step) {
+        await scroller.evaluate((el, to) => el.scrollTo({top: to, behavior: "instant"}), top);
+        await page.waitForTimeout(100);
+    }
+}
+
+for (const viewport of VIEWPORTS) {
+    test.describe(`card reveal, ${viewport.name}`, () => {
+        test.use(viewport.use);
+
+        for (const {path, cards} of PAGES) {
+            test(`E2E-REVEAL-01 ${path} reveals each card when it is scrolled to`, async ({page}) => {
+                await page.goto(path);
+                const last = page.locator(cards).last();
+                await expect(page.locator(cards).first()).toHaveCSS("opacity", "1");
+                await page.waitForTimeout(2000);
+                await expect(last).toHaveCSS("opacity", "0");
+                await scrollThrough(page);
+                await expect.poll(() => allShown(page, cards)).toBe(true);
+            });
+
+            test(`E2E-REVEAL-02 ${path} shows every card at once in the lite mode`, async ({page}) => {
+                await page.addInitScript(() => window.localStorage.setItem("wbl-motion", "lite"));
+                await page.goto(path);
+                await expect(page.locator(".cz-root")).toHaveClass(/cz-lite/);
+                await expect(page.locator(cards).first()).toBeAttached();
+                expect(await allShown(page, cards)).toBe(true);
+            });
+        }
+    });
+
+    test.describe(`card reveal with reduced motion, ${viewport.name}`, () => {
+        test.use({...viewport.use, motion: "auto", reducedMotion: "reduce"});
+
+        for (const {path, cards} of PAGES) {
+            test(`E2E-REVEAL-03 ${path} shows every card at once`, async ({page}) => {
+                await stubDevice(page, {cores: 8, memory: 8});
+                await page.goto(path);
+                await expect(page.locator(".cz-root")).toHaveClass(/cz-reduced/);
+                await expect(page.locator(cards).first()).toBeAttached();
+                expect(await allShown(page, cards)).toBe(true);
+            });
+        }
+    });
+}
+
+test.describe("card reveal without a working observer", () => {
+    const failures = {
+        missing: () => Object.defineProperty(window, "IntersectionObserver", {configurable: true, value: undefined}),
+        throwing: () => Object.defineProperty(window, "IntersectionObserver", {
+            configurable: true,
+            value: class {
+                constructor() {
+                    throw new Error("blocked");
+                }
+            },
+        }),
+        silent: () => Object.defineProperty(window, "IntersectionObserver", {
+            configurable: true,
+            value: class {
+                observe(): void {
+                }
+
+                unobserve(): void {
+                }
+
+                disconnect(): void {
+                }
+            },
+        }),
+    };
+
+    for (const [name, script] of Object.entries(failures)) {
+        for (const {path, cards} of PAGES) {
+            test(`E2E-REVEAL-04 ${path} stays readable when the observer is ${name}`, async ({page}) => {
+                await page.addInitScript(script);
+                await page.goto(path);
+                await expect.poll(() => allShown(page, cards), {timeout: 8000}).toBe(true);
+            });
+        }
+    }
+});
+
+test.describe("card reveal and interaction", () => {
+    test("E2E-REVEAL-05 keyboard focus never lands on a hidden card", async ({page}) => {
+        await page.goto("/projets");
+        const links = page.locator(".cz-grid .cz-card-a");
+        await expect(links.first()).toBeVisible();
+        const count = await links.count();
+        await links.first().focus();
+        for (let index = 0; index < count; index += 1) {
+            await expect(links.nth(index)).toBeFocused();
+            await expect(page.locator(".cz-grid .cz-card").nth(index)).toHaveCSS("opacity", "1");
+            await page.keyboard.press("Tab");
+        }
+    });
+
+    for (const {path, cards} of PAGES) {
+        test(`E2E-REVEAL-06 ${path} reveals without layout shift`, async ({page}) => {
+            await page.goto(path);
+            await expect(page.locator(cards).first()).toHaveCSS("opacity", "1");
+            await page.waitForTimeout(2000);
+            const offsets = () => page.locator(cards).evaluateAll((elements) => elements.map((el) => (el as HTMLElement).offsetTop));
+            const before = await offsets();
+            await page.evaluate(() => {
+                const shifts: number[] = [];
+                (window as unknown as { shifts: number[] }).shifts = shifts;
+                new PerformanceObserver((list) => {
+                    for (const entry of list.getEntries()) {
+                        shifts.push((entry as unknown as { value: number }).value);
+                    }
+                }).observe({type: "layout-shift"});
+            });
+            await scrollThrough(page);
+            await expect.poll(() => allShown(page, cards)).toBe(true);
+            expect(await offsets()).toEqual(before);
+            const total = await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts.reduce((a, b) => a + b, 0));
+            expect(total).toBeLessThan(0.01);
+        });
+    }
+});

@@ -61,7 +61,7 @@ export function usePageMotion({root, scroller, page, progress, reduced, pageKey,
                 if (el.classList.contains("cz-in")) {
                     return;
                 }
-                reveals.unobserve(el);
+                reveals?.unobserve(el);
                 el.style.setProperty("--d", String(Math.min(index, 7)));
                 el.classList.add("cz-in");
                 if (!reduced) {
@@ -71,10 +71,18 @@ export function usePageMotion({root, scroller, page, progress, reduced, pageKey,
             });
         };
 
-        const reveals = new IntersectionObserver((entries) => {
-            reveal(entries.filter((entry) => entry.isIntersecting || entry.boundingClientRect.bottom < (entry.rootBounds?.top ?? 0))
-                .map((entry) => entry.target as HTMLElement));
-        }, {root: scroller, rootMargin: `0px 0px -${Math.round(Math.min(70, scroller.clientHeight * .09))}px 0px`});
+        let reveals: IntersectionObserver | null = null;
+        let heard = false;
+        let watchdog = 0;
+        try {
+            reveals = new IntersectionObserver((entries) => {
+                heard = true;
+                reveal(entries.filter((entry) => entry.isIntersecting || entry.boundingClientRect.bottom < (entry.rootBounds?.top ?? 0))
+                    .map((entry) => entry.target as HTMLElement));
+            }, {root: scroller, rootMargin: `0px 0px -${Math.round(Math.min(70, scroller.clientHeight * .09))}px 0px`});
+        } catch (_error) {
+            reveals = null;
+        }
 
         const pass = (): void => {
             frame = 0;
@@ -113,11 +121,15 @@ export function usePageMotion({root, scroller, page, progress, reduced, pageKey,
             const limit = box.bottom - Math.min(70, box.height * .09);
             view = Math.max(1, box.height);
             const pending = Array.from(pageEl.querySelectorAll<HTMLElement>("[data-rv]:not(.cz-in)"));
-            if (reduced) {
+            if (reduced || !reveals) {
                 reveal(pending);
             } else {
-                pending.forEach((el) => reveals.observe(el));
+                const observer = reveals;
+                pending.forEach((el) => observer.observe(el));
                 reveal(pending.filter((el) => el.getBoundingClientRect().top < limit));
+                if (!heard && !watchdog && pending.length) {
+                    watchdog = window.setTimeout(giveUp, 2000);
+                }
             }
             hosts = reduced ? [] : Array.from(pageEl.querySelectorAll<HTMLElement>("[data-plx]")).flatMap((el) => {
                 const host = el.parentElement?.getBoundingClientRect();
@@ -125,6 +137,14 @@ export function usePageMotion({root, scroller, page, progress, reduced, pageKey,
             });
             if (!frame) {
                 frame = requestAnimationFrame(pass);
+            }
+        };
+
+        const giveUp = (): void => {
+            if (!heard) {
+                reveals?.disconnect();
+                reveals = null;
+                measure();
             }
         };
 
@@ -180,11 +200,12 @@ export function usePageMotion({root, scroller, page, progress, reduced, pageKey,
             timers.forEach((timer) => window.clearTimeout(timer));
             window.clearTimeout(scheduled);
             window.clearTimeout(settling);
+            window.clearTimeout(watchdog);
             settle();
             cancelAnimationFrame(frame);
             observer.disconnect();
             resize.disconnect();
-            reveals.disconnect();
+            reveals?.disconnect();
             scroller.removeEventListener("scroll", onScroll);
             rootEl.removeEventListener("pointermove", onPointerMove);
             rootEl.removeEventListener("pointerleave", resetTilt);
