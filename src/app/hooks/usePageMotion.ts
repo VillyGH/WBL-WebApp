@@ -141,7 +141,9 @@ export function usePageMotion({root, scroller, page, progress, reduced, pageKey,
         };
 
         const giveUp = (): void => {
-            if (!heard) {
+            if (document.hidden) {
+                watchdog = window.setTimeout(giveUp, 2000);
+            } else if (!heard) {
                 reveals?.disconnect();
                 reveals = null;
                 measure();

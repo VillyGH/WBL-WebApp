@@ -107,6 +107,31 @@ test.describe("card reveal without a working observer", () => {
     }
 });
 
+test.describe("card reveal in a background tab", () => {
+    test("E2E-REVEAL-07 a hidden page keeps its reveal animations for later", async ({page}) => {
+        await page.addInitScript(() => {
+            Object.defineProperty(document, "hidden", {configurable: true, get: () => true});
+            Object.defineProperty(window, "IntersectionObserver", {
+                configurable: true,
+                value: class {
+                    observe(): void {
+                    }
+
+                    unobserve(): void {
+                    }
+
+                    disconnect(): void {
+                    }
+                },
+            });
+        });
+        await page.goto("/projets");
+        await expect(page.locator(".cz-grid .cz-card").first()).toHaveCSS("opacity", "1");
+        await page.waitForTimeout(4000);
+        await expect(page.locator(".cz-grid .cz-card").last()).toHaveCSS("opacity", "0");
+    });
+});
+
 test.describe("card reveal and interaction", () => {
     test("E2E-REVEAL-05 keyboard focus never lands on a hidden card", async ({page}) => {
         await page.goto("/projets");
