@@ -156,7 +156,7 @@ test.describe("card reveal on a tall screen", () => {
         });
         await page.goto("/experience");
         const disconnects = () => page.evaluate(() => (window as unknown as { disconnects: number }).disconnects);
-        await expect.poll(() => allShown(page, ".cz-stop-card")).toBe(true);
+        await expect(page.locator(".cz-stop-card.cz-in")).toHaveCount(await page.locator(".cz-stop-card").count());
         const before = await disconnects();
         await page.waitForTimeout(4000);
         expect(await disconnects()).toBe(before);
