@@ -207,3 +207,27 @@ test.describe("card reveal and interaction", () => {
         });
     }
 });
+
+test.describe("card reveal while scrolling", () => {
+    test.use({viewport: {width: 1280, height: 720}});
+
+    test("E2E-REVEAL-09 cards skipped by a jump to the end are revealed", async ({page}) => {
+        await page.goto("/projets");
+        const cards = page.locator(".cz-grid .cz-card");
+        await expect(cards.first()).toHaveCSS("opacity", "1");
+        await page.waitForTimeout(2000);
+        await page.locator(".cz-scroll").evaluate((el) => el.scrollTo({top: el.scrollHeight, behavior: "instant"}));
+        await expect.poll(() => cards.evaluateAll((all) => all.filter((card) => !card.classList.contains("cz-in")).length)).toBe(0);
+    });
+
+    test("E2E-REVEAL-10 cards stay clickable while the page scrolls", async ({page}) => {
+        await page.goto("/projets");
+        await expect(page.locator(".cz-grid .cz-card").first()).toHaveCSS("opacity", "1");
+        const pointerEvents = await page.locator(".cz-scroll").evaluate(async (el) => {
+            el.scrollTo({top: 200, behavior: "instant"});
+            await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+            return getComputedStyle(el.querySelector(".cz-card-a") as Element).pointerEvents;
+        });
+        expect(pointerEvents).toBe("auto");
+    });
+});

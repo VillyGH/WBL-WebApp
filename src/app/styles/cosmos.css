@@ -429,11 +429,6 @@ body { background: #03101a; }
   &.cz-lite .cz-halo, &.cz-lite .cz-card-a:hover .cz-halo { display: none; }
   &.cz-lite .cz-card-a:hover { will-change: auto; }
 
-  /* ---------- pendant le défilement : les cartes ne réagissent pas au survol qui change sous le pointeur ---------- */
-  @media (hover: hover) {
-    &[data-scrolling] :is(.cz-card-a, .cz-door, .cz-aw, .cz-grp, .cz-social, .cz-stop-card) { pointer-events: none; }
-  }
-
   /* ---------- écrans tactiles : pas de flou coûteux, pas de survol collant, retour au toucher ---------- */
   @media (pointer: coarse) {
     .cz-nav.cz-scrolled { backdrop-filter: none; background: color-mix(in srgb, var(--cz-bg) 94%, transparent); }
