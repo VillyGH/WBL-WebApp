@@ -101,7 +101,7 @@
       "faceflow": {"title": "FaceFlow", "tags": ["AI", "Research"], "text": "Team research project on facial recognition: the AI recognizes a face, detects its features and classifies them. Over 78% accuracy after two days of training on a local machine."},
       "infinitecraft": {"title": "InfiniteCraft Bot", "tags": ["Automation"], "text": "Program that plays InfiniteCraft automatically and indefinitely."},
       "gardien": {"title": "Gardien Legend", "tags": ["2D game", "Arcade"], "text": "Arcade-style 2D vertical shooter with bonus pickups and a boss fight."},
-      "movieapp": {"title": "MovieApp", "tags": ["Application", "Movies"], "text": "Movie and series discovery application: browse posters and vote for your favourites."}
+      "movieapp": {"title": "MovieApp", "tags": ["Application", "Movies"], "text": "Movie discovery application: browse posters and vote for your favourites."}
     }
   },
   "details": {
