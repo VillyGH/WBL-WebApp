@@ -164,7 +164,7 @@ export const PROJECTS: Project[] = [
     {id: "faceflow", img: faceflow, cats: ["ia"], url: "https://github.com/VillyGH/FaceFlow"},
     {id: "infinitecraft", img: infinitecraft, cats: ["auto"], url: "https://www.automa.site/workflow/D4y36oIbejMmDfscMJH4e"},
     {id: "gardien", img: gardien, cats: ["jeux"], url: "https://github.com/VillyGH/TP2-Gardien-Legend"},
-    {id: "movieapp", img: movieapp, cats: ["web"], url: "https://github.com/VillyGH/MovieApp"},
+    {id: "movieapp", img: movieapp, cats: ["mobile"], url: "https://github.com/VillyGH/MovieApp"},
 ];
 
 export const FEATURED = ["progressul", "skyjo", "flapeeg"];

@@ -94,14 +94,14 @@
       "utasks": {"title": "UTasks", "tags": ["Web", "Productivity"], "text": "Task organization with boards, lists and cards: cards can be moved, rearranged and sorted by priority or due date."},
       "lolpickban": {"title": "LoL Pick and Ban UI", "tags": ["Interface", "Esports"], "text": "Broadcast overlay for the League of Legends champion pick and ban phase, designed for 1v1, 2v2 and 3v3 tournaments."},
       "flapeeg": {"title": "FlapEEG", "tags": ["AI", "Game", "EEG"], "award": "People's Choice · 2025", "text": "A Flappy Bird controlled by an electroencephalogram (EEG) through artificial intelligence, built with the FlapEEG team of Université Laval's Artificial Intelligence Club. “People's Choice” award at the club's 2025 project showcase."},
-      "battleship": {"title": "Battleship", "tags": ["OCaml", "Game"], "text": "Modified version of Battleship, written in OCaml, to play against the computer."},
+      "battleship": {"title": "Battleship", "tags": ["F#", "Game"], "text": "Modified version of Battleship, written in F#, to play against the computer."},
       "factionwar": {"title": "FactionWar", "tags": ["Simulation", "Java"], "award": "Finalist — Yves-Roy award", "text": "Automatic simulation of two armies fighting on a battlefield. Finalist for the Yves-Roy award, given to the best application developed in the IFT-2007 course."},
       "revolvair": {"title": "Revolvair", "tags": ["Mobile", "Internet of things"], "award": "Best mobile application · 2022", "text": "Air quality analysis in Québec based on data from measuring stations. “Best mobile application” award at the Revolvair contest, Cégep de Sainte-Foy, 2022."},
       "taskmaster": {"title": "TaskMaster", "tags": ["Web", "Scheduling"], "text": "Complete employee work schedule management solution for businesses."},
       "faceflow": {"title": "FaceFlow", "tags": ["AI", "Research"], "text": "Team research project on facial recognition: the AI recognizes a face, detects its features and classifies them. Over 78% accuracy after two days of training on a local machine."},
       "infinitecraft": {"title": "InfiniteCraft Bot", "tags": ["Automation"], "text": "Program that plays InfiniteCraft automatically and indefinitely."},
       "gardien": {"title": "Gardien Legend", "tags": ["2D game", "Arcade"], "text": "Arcade-style 2D vertical shooter with bonus pickups and a boss fight."},
-      "movieapp": {"title": "MovieApp", "tags": ["Application", "Movies"], "text": "Movie and series discovery application: browse posters and vote for your favourites."}
+      "movieapp": {"title": "MovieApp", "tags": ["Application", "Movies"], "text": "Movie discovery application: browse posters and vote for your favourites."}
     }
   },
   "details": {

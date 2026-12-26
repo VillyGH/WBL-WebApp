@@ -38,10 +38,10 @@ export const NEW_PROJECTS = [
 export const AWARD_PROJECTS = ["flapeeg", "factionwar", "revolvair"] as const;
 
 export const CATEGORY_MEMBERS = {
-    web: ["progressul", "ugram", "ufood", "utasks", "heat", "taskmaster", "movieapp"],
+    web: ["progressul", "ugram", "ufood", "utasks", "heat", "taskmaster"],
     ia: ["flapeeg", "faceflow", "skyjo"],
     jeux: ["lolpickban", "flapeeg", "battleship", "factionwar", "gardien", "heat", "skyjo"],
-    mobile: ["revolvair"],
+    mobile: ["revolvair", "movieapp"],
     auto: ["peps", "infinitecraft"],
 } as const;
 

@@ -94,14 +94,14 @@
       "utasks": {"title": "UTasks", "tags": ["Web", "Productivité"], "text": "Organisation des tâches en tableaux, listes et cartes : les cartes se déplacent, se réorganisent et se trient par priorité ou par échéance."},
       "lolpickban": {"title": "LoL Pick and Ban UI", "tags": ["Interface", "E-sport"], "text": "Interface de diffusion pour la phase de sélection et de bannissement des champions de League of Legends, pensée pour les tournois 1v1, 2v2 et 3v3."},
       "flapeeg": {"title": "FlapEEG", "tags": ["IA", "Jeu", "EEG"], "award": "Coup de cœur du public · 2025", "text": "Un Flappy Bird piloté par un électroencéphalogramme (EEG) grâce à l'intelligence artificielle, réalisé avec l'équipe FlapEEG du Club d'intelligence artificielle de l'Université Laval. Prix « Coup de cœur du public » au cocktail des projets du club en 2025."},
-      "battleship": {"title": "Battleship", "tags": ["OCaml", "Jeu"], "text": "Version modifiée de la bataille navale, programmée en OCaml, pour affronter l'ordinateur."},
+      "battleship": {"title": "Battleship", "tags": ["F#", "Jeu"], "text": "Version modifiée de la bataille navale, programmée en F#, pour affronter l'ordinateur."},
       "factionwar": {"title": "FactionWar", "tags": ["Simulation", "Java"], "award": "Finaliste — prix Yves-Roy", "text": "Simulation automatique de deux armées qui s'affrontent sur un champ de bataille. Finaliste du prix Yves-Roy, décerné à la meilleure application développée dans le cours IFT-2007."},
       "revolvair": {"title": "Revolvair", "tags": ["Mobile", "Objets connectés"], "award": "Meilleure application mobile · 2022", "text": "Analyse de la qualité de l'air au Québec à partir des données de stations de mesure. Prix « Meilleure application mobile » du concours Revolvair au Cégep de Sainte-Foy en 2022."},
       "taskmaster": {"title": "TaskMaster", "tags": ["Web", "Gestion d'horaire"], "text": "Solution complète de gestion des horaires de travail des employés, destinée aux entreprises."},
       "faceflow": {"title": "FaceFlow", "tags": ["IA", "Recherche"], "text": "Projet de recherche en équipe sur la reconnaissance faciale : l'IA reconnaît un visage, en décèle les caractéristiques et les classe. Plus de 78 % de précision après deux jours d'entraînement sur une machine locale."},
       "infinitecraft": {"title": "InfiniteCraft Bot", "tags": ["Automatisation"], "text": "Programme qui joue à InfiniteCraft automatiquement et indéfiniment."},
       "gardien": {"title": "Gardien Legend", "tags": ["Jeu 2D", "Arcade"], "text": "Jeu de tir vertical en 2D de style arcade, avec collecte de bonus et combat de boss."},
-      "movieapp": {"title": "MovieApp", "tags": ["Application", "Cinéma"], "text": "Application de découverte de films et de séries : consulter les affiches et voter pour ses favoris."}
+      "movieapp": {"title": "MovieApp", "tags": ["Application", "Cinéma"], "text": "Application de découverte de films : consulter les affiches et voter pour ses favoris."}
     }
   },
   "details": {
