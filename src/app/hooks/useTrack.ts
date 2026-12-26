@@ -37,6 +37,9 @@ export function useTrack(boxRef: RefObject<HTMLElement | null>): void {
         let length = 0;
         let fractions: number[] = [];
         let progress = reduced ? 1 : 0;
+        let boxTop = 0;
+        let boxHeight = 1;
+        let viewHeight = 1;
 
         const center = (el: HTMLElement): Point => {
             let x = 0;
@@ -67,6 +70,14 @@ export function useTrack(boxRef: RefObject<HTMLElement | null>): void {
             }
             const width = box.offsetWidth;
             const height = box.offsetHeight;
+            boxTop = 0;
+            let node: HTMLElement | null = box;
+            while (node && node !== scroller) {
+                boxTop += node.offsetTop;
+                node = node.offsetParent instanceof HTMLElement ? node.offsetParent : null;
+            }
+            boxHeight = Math.max(1, height);
+            viewHeight = scroller.clientHeight;
             svg.setAttribute("width", String(width));
             svg.setAttribute("height", String(height));
             svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
@@ -107,9 +118,7 @@ export function useTrack(boxRef: RefObject<HTMLElement | null>): void {
             if (!length) {
                 return;
             }
-            const b = box.getBoundingClientRect();
-            const s = scroller.getBoundingClientRect();
-            const target = reduced ? 1 : clamp((s.top + s.height * .62 - b.top) / Math.max(1, b.height), 0, 1);
+            const target = reduced ? 1 : clamp((viewHeight * .62 - boxTop + sky.scrollTop) / boxHeight, 0, 1);
             if (Math.abs(target - progress) > .0005) {
                 progress += (target - progress) * Math.min(1, dt * 5);
                 apply();
@@ -117,6 +126,10 @@ export function useTrack(boxRef: RefObject<HTMLElement | null>): void {
         });
         const observer = new ResizeObserver(layout);
         observer.observe(box);
+        observer.observe(scroller);
+        if (scroller.firstElementChild) {
+            observer.observe(scroller.firstElementChild);
+        }
         const timers = [window.setTimeout(layout, 60), window.setTimeout(layout, 1000)];
 
         return () => {

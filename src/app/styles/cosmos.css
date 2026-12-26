@@ -30,7 +30,7 @@ body { background: #03101a; }
     --cz-line: rgba(170, 212, 228, .2); --cz-accent: #efc46c; --cz-accent-2: #74d2d6;
     --cz-card: rgba(6, 28, 41, .62); --cz-card-edge: rgba(160, 212, 232, .2);
     --cz-plate: #e9eef0; --cz-on-accent: #1b1303; --cz-danger: #ff9d8c;
-    --cz-shadow: 0 30px 80px rgba(0, 0, 0, .45); --cz-glow: 0 0 22px rgba(239, 196, 108, .55);
+    --cz-shadow: 0 22px 56px rgba(0, 0, 0, .4); --cz-glow: 0 0 22px rgba(239, 196, 108, .55);
     color-scheme: dark;
   }
   &[data-mode="light"] {
@@ -61,7 +61,7 @@ body { background: #03101a; }
 
   /* ---------- navigation ---------- */
   .cz-nav { position: absolute; z-index: 3; inset: 0 0 auto 0; height: var(--cz-navh); display: flex; align-items: center; gap: 20px; padding-inline: var(--cz-pad); transition: background-color .4s, border-color .4s; border-bottom: 1px solid transparent; }
-  .cz-nav.cz-scrolled { background: color-mix(in srgb, var(--cz-bg) 72%, transparent); backdrop-filter: blur(14px); border-bottom-color: var(--cz-line); }
+  .cz-nav.cz-scrolled { background: color-mix(in srgb, var(--cz-bg) 72%, transparent); backdrop-filter: blur(10px); border-bottom-color: var(--cz-line); }
   .cz-brand { display: flex; align-items: center; height: 44px; flex: none; transition: scale .4s var(--cz-ease), filter .4s; }
   .cz-brand:hover { scale: 1.08; filter: drop-shadow(var(--cz-glow)); }
   .cz-brand img { height: 44px; width: auto; display: block; }
@@ -81,19 +81,19 @@ body { background: #03101a; }
   .cz-burger i { display: block; width: 16px; height: 1.5px; background: currentColor; transition: translate .35s var(--cz-ease), rotate .35s var(--cz-ease); }
   &.cz-menu-open .cz-burger i:first-child { translate: 0 3.25px; rotate: 45deg; }
   &.cz-menu-open .cz-burger i:last-child { translate: 0 -3.25px; rotate: -45deg; }
-  .cz-menu { position: absolute; z-index: 2; inset: 0; padding: calc(var(--cz-navh) + 24px) var(--cz-pad) 32px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; background: color-mix(in srgb, var(--cz-bg) 90%, transparent); backdrop-filter: blur(18px); opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
+  .cz-menu { position: absolute; z-index: 2; inset: 0; padding: calc(var(--cz-navh) + 24px) var(--cz-pad) 32px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; background: color-mix(in srgb, var(--cz-bg) 90%, transparent); backdrop-filter: blur(12px); opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
   &.cz-menu-open .cz-menu { opacity: 1; visibility: visible; transition: opacity .4s; }
   .cz-menu a { font: 500 clamp(2rem, 9cqw, 3rem)/1.25 var(--cz-display); color: var(--cz-ink); text-decoration: none; opacity: 0; translate: 0 24px; transition: opacity .5s var(--cz-ease), translate .6s var(--cz-ease); transition-delay: calc(var(--i) * 50ms); }
   &.cz-menu-open .cz-menu a { opacity: 1; translate: 0 0; }
   .cz-menu a[aria-current="page"] { color: var(--cz-accent); font-style: italic; }
 
   /* ---------- primitives ---------- */
-  [data-rv] { opacity: 0; translate: 0 30px; transition: opacity .9s var(--cz-ease), translate 1s var(--cz-ease), scale 1s var(--cz-ease), rotate 1s var(--cz-ease); transition-delay: calc(var(--d, 0) * 75ms); }
-  [data-rv="left"] { translate: -46px 0; }
-  [data-rv="right"] { translate: 46px 0; }
-  [data-rv="zoom"] { translate: 0 20px; scale: .86; }
-  [data-rv="orbit"] { translate: 40px 30px; rotate: 7deg; }
-  [data-rv].cz-in { opacity: 1; translate: 0 0; scale: 1; rotate: 0deg; }
+  [data-rv] { opacity: 0; translate: 0 24px; transition: opacity .75s var(--cz-ease), translate .85s var(--cz-ease), scale .85s var(--cz-ease), rotate .85s var(--cz-ease); transition-delay: calc(var(--d, 0) * 65ms); }
+  [data-rv="left"] { translate: -36px 0; }
+  [data-rv="right"] { translate: 36px 0; }
+  [data-rv="zoom"] { translate: 0 16px; scale: .9; }
+  [data-rv="orbit"] { translate: 32px 24px; rotate: 5deg; }
+  [data-rv].cz-in { opacity: 1; translate: none; scale: none; rotate: none; }
   .cz-rvw { display: grid; min-width: 0; }
   .cz-head { padding-block: clamp(14px, 5cqh, 60px) clamp(22px, 5cqh, 56px); max-width: 62%; display: grid; gap: 14px; }
   .cz-eyebrow { margin: 0; font: 500 12px var(--cz-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--cz-accent); display: flex; gap: 10px; align-items: center; font-variant-numeric: tabular-nums; }
@@ -136,9 +136,9 @@ body { background: #03101a; }
   .cz-card-go { font-size: 18px; color: var(--cz-accent); transition: translate .4s var(--cz-ease); }
   .cz-card-a:hover .cz-card-go { translate: 5px -3px; }
   .cz-card-p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--cz-dim); }
-  .cz-halo { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--cz-accent) 26%, transparent), transparent 70%); mix-blend-mode: screen; }
+  .cz-halo { position: absolute; inset: 0; pointer-events: none; display: none; opacity: 0; transition: opacity .4s, display .4s allow-discrete; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--cz-accent) 26%, transparent), transparent 70%); mix-blend-mode: screen; }
   &[data-mode="light"] .cz-halo { mix-blend-mode: multiply; background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--cz-accent-2) 22%, transparent), transparent 70%); }
-  .cz-card-a:hover .cz-halo { opacity: 1; }
+  .cz-card-a:hover .cz-halo { display: block; opacity: 1; @starting-style { opacity: 0; } }
   .cz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(16px, 2.2cqw, 28px); }
   .cz-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: clamp(20px, 4cqh, 36px); }
   .cz-chip { all: unset; box-sizing: border-box; cursor: pointer; padding: 8px 16px; border-radius: var(--cz-pill); border: 1px solid var(--cz-line); font: 500 13.5px var(--cz-text); color: var(--cz-dim); transition: color .3s, border-color .3s, background-color .3s; display: inline-flex; gap: 8px; align-items: baseline; }
@@ -426,7 +426,7 @@ body { background: #03101a; }
   /* ---------- mode allégé ---------- */
   &.cz-lite .cz-nav.cz-scrolled { backdrop-filter: none; background: color-mix(in srgb, var(--cz-bg) 94%, transparent); }
   &.cz-lite .cz-menu { backdrop-filter: none; background: var(--cz-bg); }
-  &.cz-lite .cz-halo { display: none; }
+  &.cz-lite .cz-halo, &.cz-lite .cz-card-a:hover .cz-halo { display: none; }
   &.cz-lite .cz-card-a:hover { will-change: auto; }
 
   /* ---------- écrans tactiles : pas de flou coûteux, pas de survol collant, retour au toucher ---------- */
