@@ -51,7 +51,7 @@ test.describe("about", () => {
 });
 
 test.describe("groups timeline axis", () => {
-    for (const year of [2027, 2028, 2029]) {
+    for (const year of [2027, 2028, 2029, 2030, 2033, 2040]) {
         test(`E2E-GRP-02 year labels do not overlap on mobile in ${year}`, async ({page}) => {
             await page.clock.setFixedTime(new Date(`${year}-01-02T12:00:00`));
             await page.setViewportSize({width: 375, height: 812});

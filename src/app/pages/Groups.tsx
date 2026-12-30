@@ -13,13 +13,14 @@ export function Groups() {
     const min = Math.min(...rows.map((row) => row.start));
     const max = Math.max(now, ...rows.map((row) => row.end));
     const span = Math.max(1, max - min);
+    const step = 2 * Math.ceil(span / 14);
     const years: number[] = [];
-    for (let year = min; year <= max; year += 2) {
+    for (let year = min; year <= max; year += step) {
         years.push(year);
     }
     const last = years[years.length - 1];
     if (last !== max) {
-        if (max - last < 2) {
+        if (max - last < step) {
             years.pop();
         }
         years.push(max);
