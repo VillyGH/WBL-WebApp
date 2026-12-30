@@ -1,5 +1,6 @@
 import {useState} from "react";
 import {useTranslation} from "react-i18next";
+import {useSearchParams} from "react-router-dom";
 import {PageHead} from "../components/Common";
 import {ProjectCard} from "../components/ProjectCard";
 import {type Category, PROJECTS} from "../data/site";
@@ -10,7 +11,12 @@ const FILTERS: Filter[] = ["tous", "web", "ia", "jeux", "mobile", "auto"];
 
 export function Projects() {
     const {t} = useTranslation();
-    const [filter, setFilter] = useState<Filter>("tous");
+    const [params, setParams] = useSearchParams();
+    const [filter, setFilter] = useState<Filter>(() => FILTERS.find((id) => id === params.get("domaine")) ?? "tous");
+    const select = (id: Filter): void => {
+        setFilter(id);
+        setParams(id === "tous" ? {} : {domaine: id}, {replace: true});
+    };
     const matching = (id: Filter) => id === "tous"
         ? PROJECTS
         : PROJECTS.filter((project) => project.cats.includes(id));
@@ -26,7 +32,7 @@ export function Projects() {
             <div aria-label={t("projects.filterLabel")} className="cz-filters" data-rv="" role="group">
                 {FILTERS.map((id) => (
                     <button aria-pressed={filter === id} className="cz-chip" key={id} type="button"
-                            onClick={() => setFilter(id)}>
+                            onClick={() => select(id)}>
                         {t(`projects.filters.${id}`)}
                         <small>{matching(id).length}</small>
                     </button>

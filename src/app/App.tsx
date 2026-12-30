@@ -1,6 +1,6 @@
 import {type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {useTranslation} from "react-i18next";
-import {useLocation} from "react-router-dom";
+import {useLocation, useNavigationType} from "react-router-dom";
 import {AppContext, type AppState} from "./AppContext";
 import {Footer} from "./components/Footer";
 import {NavBar} from "./components/NavBar";
@@ -72,6 +72,9 @@ export function App() {
     const starsRef = useRef<HTMLCanvasElement>(null);
     const pageRef = useRef<HTMLDivElement>(null);
     const progressRef = useRef<HTMLDivElement>(null);
+    const navigationType = useNavigationType();
+    const previous = useRef(location);
+    const positions = useRef(new Map<string, number>());
     const modeRef = useRef(mode);
     const motionRef = useRef(motion);
     const page = pageFromPath(shown);
@@ -130,13 +133,25 @@ export function App() {
     }, [location.pathname, shown, reduced, sky]);
 
     useLayoutEffect(() => {
-        if (scroller) {
-            scroller.scrollTop = 0;
+        const before = previous.current;
+        previous.current = location;
+        if (scroller && before.key !== location.key && before.pathname === shown) {
+            positions.current.set(before.key, scroller.scrollTop);
         }
+    }, [location]);
+
+    useLayoutEffect(() => {
+        if (scroller) {
+            const saved = navigationType === "POP" ? positions.current.get(location.key) : undefined;
+            scroller.scrollTop = saved ?? 0;
+        }
+    }, [shown, scroller]);
+
+    useLayoutEffect(() => {
         sky?.setPage(page, "");
         const frame = requestAnimationFrame(() => setPhase("idle"));
         return () => cancelAnimationFrame(frame);
-    }, [page, shown, sky, scroller]);
+    }, [page, shown, sky]);
 
     useEffect(() => {
         if (document.activeElement === document.body) {
