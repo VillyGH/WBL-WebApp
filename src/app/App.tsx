@@ -74,6 +74,7 @@ export function App() {
     const progressRef = useRef<HTMLDivElement>(null);
     const navigationType = useNavigationType();
     const previous = useRef(location);
+    const focused = useRef(shown);
     const positions = useRef(new Map<string, number>());
     const modeRef = useRef(mode);
     const motionRef = useRef(motion);
@@ -158,6 +159,18 @@ export function App() {
             scroller?.focus({preventScroll: true});
         }
     }, [scroller]);
+
+    useEffect(() => {
+        if (focused.current === shown) {
+            return;
+        }
+        focused.current = shown;
+        const title = pageRef.current?.querySelector("h1");
+        if (title) {
+            title.tabIndex = -1;
+            title.focus({preventScroll: true});
+        }
+    }, [shown]);
 
     useEffect(() => {
         sky?.setLabel(label);
