@@ -1,6 +1,6 @@
 {
   "name": "wbl-webapp",
-  "version": "0.4.0",
+  "version": "0.0.0-development",
   "type": "module",
   "private": true,
   "scripts": {
@@ -9,7 +9,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "eslint src"
+    "lint": "eslint src",
+    "types": "tsc -p tsconfig.json && tsc -p e2e/tsconfig.json"
   },
   "dependencies": {
     "i18next": "^26.3.0",
@@ -20,7 +21,7 @@
     "react-router-dom": "^7.15.1"
   },
   "engines": {
-    "node": ">=25"
+    "node": ">=26"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
