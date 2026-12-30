@@ -9,7 +9,11 @@ export function usePageMeta(page: PageId, description: string): void {
 
     useEffect(() => {
         if (page === "introuvable") {
-            return;
+            const robots = document.createElement("meta");
+            robots.name = "robots";
+            robots.content = "noindex";
+            document.head.append(robots);
+            return () => robots.remove();
         }
         const address = `https://${SITE}${PATHS[page]}`;
         const canonical = document.createElement("link");
