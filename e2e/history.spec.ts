@@ -38,4 +38,15 @@ test.describe("history", () => {
         await page.goto("/projets?domaine=inconnu");
         await expect(chip(page, "tous")).toHaveAttribute("aria-pressed", "true");
     });
+
+    test("E2E-HIST-04 leaving and returning during the transition follows the address", async ({page}) => {
+        await page.goto("/projets?domaine=jeux");
+        await expect(chip(page, "jeux")).toHaveAttribute("aria-pressed", "true");
+        await page.evaluate(() => {
+            document.querySelector<HTMLElement>(".cz-brand")?.click();
+            window.setTimeout(() => document.querySelector<HTMLElement>(".cz-links a[href='/projets']")?.click(), 100);
+        });
+        await page.waitForURL(/\/projets$/);
+        await expect(chip(page, "tous")).toHaveAttribute("aria-pressed", "true");
+    });
 });

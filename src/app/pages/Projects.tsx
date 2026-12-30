@@ -1,9 +1,9 @@
 import {useState} from "react";
 import {useTranslation} from "react-i18next";
-import {useSearchParams} from "react-router-dom";
+import {useLocation, useSearchParams} from "react-router-dom";
 import {PageHead} from "../components/Common";
 import {ProjectCard} from "../components/ProjectCard";
-import {type Category, PROJECTS} from "../data/site";
+import {type Category, pageFromPath, PROJECTS} from "../data/site";
 
 type Filter = "tous" | Category;
 
@@ -12,9 +12,13 @@ const FILTERS: Filter[] = ["tous", "web", "ia", "jeux", "mobile", "auto"];
 export function Projects() {
     const {t} = useTranslation();
     const [params, setParams] = useSearchParams();
-    const [filter, setFilter] = useState<Filter>(() => FILTERS.find((id) => id === params.get("domaine")) ?? "tous");
+    const {pathname} = useLocation();
+    const wanted = FILTERS.find((id) => id === params.get("domaine")) ?? "tous";
+    const [filter, setFilter] = useState<Filter>(wanted);
+    if (filter !== wanted && pageFromPath(pathname) === "projets") {
+        setFilter(wanted);
+    }
     const select = (id: Filter): void => {
-        setFilter(id);
         setParams(id === "tous" ? {} : {domaine: id}, {replace: true});
     };
     const matching = (id: Filter) => id === "tous"
