@@ -180,14 +180,18 @@ export function App() {
         document.title = `${label} - ${NAME}`;
     }, [label]);
 
-    useEffect(() => {
-        modeRef.current = mode;
-        sky?.setMode(mode);
+    const onMode = useCallback((next: Mode) => {
+        setMode(next);
         try {
-            window.localStorage.setItem(MODE_KEY, mode);
+            window.localStorage.setItem(MODE_KEY, next);
         } catch (_error) {
             return;
         }
+    }, []);
+
+    useEffect(() => {
+        modeRef.current = mode;
+        sky?.setMode(mode);
     }, [sky, mode]);
 
     useEffect(() => {
@@ -227,7 +231,7 @@ export function App() {
                     </main>
                     <Footer/>
                 </div>
-                <NavBar animated={!reduced} menuOpen={menuOpen} onMenu={setMenuOpen} onMode={setMode} onMotion={onMotion}
+                <NavBar animated={!reduced} menuOpen={menuOpen} onMenu={setMenuOpen} onMode={onMode} onMotion={onMotion}
                         scrolled={scrolled}/>
                 <div aria-hidden="true" className="cz-progress" ref={progressRef}><i/></div>
             </div>
