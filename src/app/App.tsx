@@ -116,6 +116,7 @@ export function App() {
 
     useEffect(() => {
         if (location.pathname === shown) {
+            setPhase((current) => current === "out" ? "idle" : current);
             return;
         }
         setMenuOpen(false);

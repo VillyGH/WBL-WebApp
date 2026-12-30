@@ -122,4 +122,16 @@ test.describe("navigation", () => {
             expect(await page.evaluate(() => (window as unknown as { __sawOut: boolean }).__sawOut)).toBe(false);
         });
     });
+
+    test("E2E-NAV-08 going back during the page transition keeps the page visible", async ({page}) => {
+        await page.goto("/projets");
+        await navLink(page, "etudes").click();
+        await expect(page.locator(".cz-page")).not.toHaveClass(/cz-pre|cz-out/);
+        await page.evaluate(() => {
+            document.querySelector<HTMLElement>(".cz-links a[href='/contact']")?.click();
+            window.setTimeout(() => window.history.back(), 100);
+        });
+        await page.waitForURL(/etudes$/);
+        await expect(page.locator(".cz-page")).not.toHaveClass(/cz-out/);
+    });
 });
