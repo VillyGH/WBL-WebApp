@@ -14,16 +14,18 @@ informatiques et offre des informations sur son parcours professionnel et scolai
 
 ## Installation
 
+Prérequis : [Node.js](https://nodejs.org/) 26 ou plus récent (version indiquée dans `.node-version`) et Git.
+
 1. Clonez ce dépôt sur votre machine locale :
 
 ```bash
-git clone https://github.com/votre-utilisateur/wbl-webapp.git
+git clone https://github.com/VillyGH/WBL-WebApp.git
 ```
 
 2. Accédez au répertoire du projet :
 
 ```bash
-cd wbl-webapp
+cd WBL-WebApp
 ```
 
 3. Installez les dépendances du projet :
@@ -40,6 +42,21 @@ npm run dev
 
 5. Ouvrez votre navigateur et accédez à l'application à l'adresse
    suivante : [http://localhost:8080](http://localhost:8080)
+
+## Vérifications
+
+`lint` analyse le code, `types` vérifie les types TypeScript, `build` produit la version de production dans
+`build/`, `preview` la sert localement et `e2e` lance les tests Playwright (après l'installation de Chromium, à faire
+une seule fois).
+
+```bash
+npm run lint
+npm run types
+npm run build
+npm run preview
+npx playwright install chromium
+npm run e2e
+```
 
 ## Technologies utilisées
 
@@ -73,16 +90,18 @@ provides information about his professional and academic journey.
 
 ## Installation
 
+Requirements: [Node.js](https://nodejs.org/) 26 or later (version pinned in `.node-version`) and Git.
+
 1. Clone this repository to your local machine:
 
 ```bash
-git clone https://github.com/your-user/wbl-webapp.git
+git clone https://github.com/VillyGH/WBL-WebApp.git
 ```
 
 2. Navigate to the project directory:
 
 ```bash
-cd wbl-webapp
+cd WBL-WebApp
 ```
 
 3. Install project dependencies:
@@ -98,6 +117,20 @@ npm run dev
 ```
 
 5. Open your browser and access the application at the following URL: [http://localhost:8080](http://localhost:8080)
+
+## Checks
+
+`lint` analyses the code, `types` checks the TypeScript types, `build` writes the production build to `build/`,
+`preview` serves it locally and `e2e` runs the Playwright tests (after installing Chromium, once).
+
+```bash
+npm run lint
+npm run types
+npm run build
+npm run preview
+npx playwright install chromium
+npm run e2e
+```
 
 ## Technologies Used
 
