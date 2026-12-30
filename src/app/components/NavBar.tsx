@@ -1,4 +1,4 @@
-import {useLayoutEffect, useRef} from "react";
+import {useEffect, useLayoutEffect, useRef} from "react";
 import {useTranslation} from "react-i18next";
 import {useApp} from "../AppContext";
 import {LOGO, NAV_PAGES, PARENTS} from "../data/site";
@@ -18,8 +18,24 @@ export function NavBar({scrolled, menuOpen, animated, onMenu, onMode, onMotion}:
     const {t, i18n} = useTranslation();
     const {mode, page} = useApp();
     const linksRef = useRef<HTMLElement>(null);
+    const menuRef = useRef<HTMLDivElement>(null);
+    const burgerRef = useRef<HTMLButtonElement>(null);
     const active = PARENTS[page] ?? page;
     const language = i18n.resolvedLanguage ?? "fr";
+
+    useEffect(() => {
+        const menu = menuRef.current;
+        const burger = burgerRef.current;
+        if (!menuOpen || !menu || !burger) {
+            return;
+        }
+        menu.querySelector("a")?.focus({preventScroll: true});
+        return () => {
+            if (menu.contains(document.activeElement) || document.activeElement === document.body) {
+                burger.focus({preventScroll: true});
+            }
+        };
+    }, [menuOpen]);
 
     useLayoutEffect(() => {
         const links = linksRef.current;
@@ -44,7 +60,7 @@ export function NavBar({scrolled, menuOpen, animated, onMenu, onMode, onMotion}:
 
     return (
         <>
-            <div aria-label={t("nav.menu")} className="cz-menu">
+            <div aria-label={t("nav.menu")} className="cz-menu" ref={menuRef}>
                 <Go current={page === "accueil"} index={0} page="accueil">{t("nav.home")}</Go>
                 {NAV_PAGES.map((id, i) => (
                     <Go current={active === id} index={i + 1} key={id} page={id}>{t(`pages.${id}`)}</Go>
@@ -87,7 +103,7 @@ export function NavBar({scrolled, menuOpen, animated, onMenu, onMode, onMotion}:
                         </svg>
                     </button>
                     <button aria-expanded={menuOpen} aria-label={t("nav.menu")} className="cz-tool cz-burger"
-                            type="button" onClick={() => onMenu(!menuOpen)}>
+                            ref={burgerRef} type="button" onClick={() => onMenu(!menuOpen)}>
                         <i/><i/>
                     </button>
                 </div>

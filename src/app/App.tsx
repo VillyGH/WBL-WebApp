@@ -185,7 +185,7 @@ export function App() {
                     <canvas className="cz-neb" ref={nebulaRef}/>
                     <canvas className="cz-stars" ref={starsRef}/>
                 </div>
-                <div className="cz-scroll" ref={setScroller}>
+                <div className="cz-scroll" inert={menuOpen} ref={setScroller}>
                     <main className="cz-main">
                         <div className={pageClass} data-page={page} key={shown} ref={pageRef}>
                             <Page/>
