@@ -5,6 +5,7 @@ import {AppContext, type AppState} from "./AppContext";
 import {Footer} from "./components/Footer";
 import {NavBar} from "./components/NavBar";
 import {NAME, pageFromPath} from "./data/site";
+import {usePageMeta} from "./hooks/usePageMeta";
 import {usePageMotion} from "./hooks/usePageMotion";
 import {useSmoothWheel} from "./hooks/useSmoothWheel";
 import {detectLowEnd, type MotionChoice, readMotion, storeMotion} from "./motion";
@@ -81,6 +82,8 @@ export function App() {
     const page = pageFromPath(shown);
     const label = t(`pages.${page}`);
     const Page = PAGES[page];
+
+    usePageMeta(page, t("meta.description"));
 
     useEffect(() => {
         const root = rootRef.current;

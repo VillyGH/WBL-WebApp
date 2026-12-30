@@ -17,6 +17,9 @@
     "lang": "Version française",
     "langShort": "FR"
   },
+  "meta": {
+    "description": "Portfolio of William Blanchet Lafrenière, bringing together computer science projects, experience and studies."
+  },
   "pages": {
     "accueil": "Home",
     "projets": "Projects",

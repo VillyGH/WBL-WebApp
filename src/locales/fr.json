@@ -17,6 +17,9 @@
     "lang": "English version",
     "langShort": "EN"
   },
+  "meta": {
+    "description": "Portfolio de William Blanchet Lafrenière regroupant ses projets, expériences et études en informatique."
+  },
   "pages": {
     "accueil": "Accueil",
     "projets": "Projets",
