@@ -16,7 +16,7 @@ interface NavBarProps {
 
 export function NavBar({scrolled, menuOpen, animated, onMenu, onMode, onMotion}: NavBarProps) {
     const {t, i18n} = useTranslation();
-    const {mode, page} = useApp();
+    const {mode, page, scroller} = useApp();
     const linksRef = useRef<HTMLElement>(null);
     const menuRef = useRef<HTMLDivElement>(null);
     const burgerRef = useRef<HTMLButtonElement>(null);
@@ -32,10 +32,10 @@ export function NavBar({scrolled, menuOpen, animated, onMenu, onMode, onMotion}:
         menu.querySelector("a")?.focus({preventScroll: true});
         return () => {
             if (menu.contains(document.activeElement) || document.activeElement === document.body) {
-                burger.focus({preventScroll: true});
+                (burger.offsetWidth ? burger : scroller)?.focus({preventScroll: true});
             }
         };
-    }, [menuOpen]);
+    }, [menuOpen, scroller]);
 
     useEffect(() => {
         const burger = burgerRef.current;

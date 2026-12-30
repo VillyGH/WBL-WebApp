@@ -15,6 +15,10 @@ test.describe("burger menu", () => {
         await burger(page).focus();
         await page.keyboard.press("Enter");
         await expect(page.locator(".cz-menu a").first()).toBeFocused();
+        await expect(page.locator(".cz-scroll")).toHaveAttribute("inert");
+        await page.keyboard.press("Shift+Tab");
+        expect(await page.evaluate(() => Boolean(document.activeElement?.closest(".cz-scroll")))).toBe(false);
+        await page.locator(".cz-menu a").first().focus();
         for (let index = 0; index < 11; index += 1) {
             await page.keyboard.press("Tab");
             expect(await page.evaluate(() => Boolean(document.activeElement?.closest(".cz-menu, .cz-nav")))).toBe(true);
@@ -36,5 +40,6 @@ test.describe("burger menu", () => {
         await expect(burger(page)).toHaveAttribute("aria-expanded", "true");
         await page.setViewportSize({width: 1200, height: 812});
         await expect(page.locator(".cz-root")).not.toHaveClass(/cz-menu-open/);
+        await expect(page.locator(".cz-scroll")).toBeFocused();
     });
 });
