@@ -17,7 +17,11 @@ export function Groups() {
     for (let year = min; year <= max; year += 2) {
         years.push(year);
     }
-    if (years[years.length - 1] !== max) {
+    const last = years[years.length - 1];
+    if (last !== max) {
+        if (max - last < 2) {
+            years.pop();
+        }
         years.push(max);
     }
     const percent = (value: number): string => `${(value * 100).toFixed(2)}%`;
