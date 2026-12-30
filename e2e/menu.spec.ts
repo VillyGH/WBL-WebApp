@@ -24,4 +24,17 @@ test.describe("burger menu", () => {
         await expect(burger(page)).toBeFocused();
         await expect(page.locator(".cz-scroll")).not.toHaveAttribute("inert");
     });
+
+    test("E2E-MENU-02 the link to the current page closes the menu", async ({page}) => {
+        await burger(page).click();
+        await page.locator(".cz-menu").getByRole("link", {name: tr("fr", "pages.projets"), exact: true}).click();
+        await expect(burger(page)).toHaveAttribute("aria-expanded", "false");
+    });
+
+    test("E2E-MENU-03 widening the window closes the menu", async ({page}) => {
+        await burger(page).click();
+        await expect(burger(page)).toHaveAttribute("aria-expanded", "true");
+        await page.setViewportSize({width: 1200, height: 812});
+        await expect(page.locator(".cz-root")).not.toHaveClass(/cz-menu-open/);
+    });
 });
