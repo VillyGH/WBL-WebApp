@@ -139,6 +139,12 @@ export function App() {
     }, [page, shown, sky, scroller]);
 
     useEffect(() => {
+        if (document.activeElement === document.body) {
+            scroller?.focus({preventScroll: true});
+        }
+    }, [scroller]);
+
+    useEffect(() => {
         sky?.setLabel(label);
     }, [sky, label, page]);
 
@@ -185,7 +191,7 @@ export function App() {
                     <canvas className="cz-neb" ref={nebulaRef}/>
                     <canvas className="cz-stars" ref={starsRef}/>
                 </div>
-                <div className="cz-scroll" inert={menuOpen} ref={setScroller}>
+                <div className="cz-scroll" inert={menuOpen} ref={setScroller} tabIndex={-1}>
                     <main className="cz-main">
                         <div className={pageClass} data-page={page} key={shown} ref={pageRef}>
                             <Page/>
