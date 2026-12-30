@@ -1,6 +1,6 @@
 import {type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {useTranslation} from "react-i18next";
-import {useLocation, useNavigationType} from "react-router-dom";
+import {NavigationType, useLocation, useNavigationType} from "react-router-dom";
 import {AppContext, type AppState} from "./AppContext";
 import {Footer} from "./components/Footer";
 import {NavBar} from "./components/NavBar";
@@ -146,7 +146,7 @@ export function App() {
 
     useLayoutEffect(() => {
         if (scroller) {
-            const saved = navigationType === "POP" ? positions.current.get(location.key) : undefined;
+            const saved = navigationType === NavigationType.Pop ? positions.current.get(location.key) : undefined;
             scroller.scrollTop = saved ?? 0;
         }
     }, [shown, scroller]);
