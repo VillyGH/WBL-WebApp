@@ -8,7 +8,8 @@ type FieldId = "name" | "email" | "subject" | "message";
 type Status = "idle" | "sending" | "sent" | "failed";
 
 const FIELDS: FieldId[] = ["name", "email", "subject", "message"];
-const EMAIL = /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/;
+const LABEL = String.raw`[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?`;
+const EMAIL = new RegExp(String.raw`^[\p{L}\p{M}\p{N}.!#$%&'*+\/=?^_\x60{|}~-]+@(?:${LABEL}\.)+${LABEL}$`, "u");
 const EMPTY: Record<FieldId, string> = {name: "", email: "", subject: "", message: ""};
 
 function isValid(id: FieldId, value: string): boolean {
