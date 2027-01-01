@@ -11,14 +11,12 @@ test.describe("project details", () => {
         await expect(page.locator("video.cz-video")).toHaveAttribute("controls", "");
         await expect(page.locator(".cz-game iframe")).toHaveAttribute("src", "/game/index.html");
         await expect(page.locator(".cz-game iframe")).toHaveAttribute("title", tr("fr", "projects.gameTitle"));
-        const download = page.getByRole("link", {name: tr("fr", "details.flapeeg.file")});
-        await expect(download).toHaveAttribute("href", "/game/flapeeg.exe");
-        await expect(download).toHaveAttribute("download", "");
+        await expect(page.getByRole("heading", {level: 2, name: tr("fr", "details.download")})).toHaveCount(0);
+        await expect(page.locator('a[download], a[href$=".exe"]')).toHaveCount(0);
         await expect(page.locator(".cz-back")).toContainText("←");
         await expect(page.locator(".cz-back")).toContainText(tr("fr", "projects.back"));
         await expectImageLoaded(page.locator(".cz-port img"));
         expect((await page.request.get("/game/index.html")).status()).toBe(200);
-        expect((await page.request.head("/game/flapeeg.exe")).status()).toBe(200);
     });
 
     test("E2E-DET-02 FactionWar detail page", async ({page}) => {
