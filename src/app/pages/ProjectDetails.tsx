@@ -53,10 +53,10 @@ function Section({title, children}: { title: string; children: ReactNode }) {
     );
 }
 
-function Download({href, label, external}: { href: string; label: string; external?: boolean }) {
+function Download({href, label}: { href: string; label: string }) {
     return (
-        <a className="cz-btn cz-btn-main" download={external ? undefined : ""} href={href}
-           rel={external ? "noopener noreferrer" : undefined}>
+        <a className="cz-btn cz-btn-main" href={href}
+           rel="noopener noreferrer">
             <DownloadIcon/>
             {label}
         </a>
@@ -77,11 +77,6 @@ export function FlapEEG() {
                     <div className="cz-game">
                         <iframe loading="lazy" src={MEDIA.flapeegGame} title={t("projects.gameTitle")}/>
                     </div>
-                </div>
-            </Section>
-            <Section title={t("details.download")}>
-                <div className="cz-dl" data-rv="">
-                    <Download href={MEDIA.flapeegDownload} label={t("details.flapeeg.file")}/>
                 </div>
             </Section>
         </Detail>
@@ -107,7 +102,7 @@ export function FactionWar() {
             ))}
             <Section title={t("details.download")}>
                 <div className="cz-dl" data-rv="">
-                    <Download external href={MEDIA.factionwarDownload} label={t("details.factionwar.file")}/>
+                    <Download href={MEDIA.factionwarDownload} label={t("details.factionwar.file")}/>
                 </div>
             </Section>
         </Detail>
@@ -131,7 +126,7 @@ export function PepsReservationBot() {
             <Section title={t("details.download")}>
                 <div className="cz-dl" data-rv="">
                     {MEDIA.pepsDownloads.map((file) => (
-                        <Download external href={file.href} key={file.name} label={file.name}/>
+                        <Download href={file.href} key={file.name} label={file.name}/>
                     ))}
                 </div>
             </Section>

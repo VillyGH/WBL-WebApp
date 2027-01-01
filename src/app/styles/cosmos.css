@@ -45,6 +45,7 @@ body { background: #03101a; }
 
   & *, & *::before, & *::after { box-sizing: border-box; }
   & :focus-visible { outline: 2px solid var(--cz-accent); outline-offset: 3px; border-radius: 4px; }
+  .cz-scroll:focus-visible, .cz-page h1:focus-visible { outline: none; }
   & ::selection { background: var(--cz-accent); color: var(--cz-on-accent); }
 
   /* ---------- ciel ---------- */

@@ -1,4 +1,4 @@
-import {useLayoutEffect, useRef} from "react";
+import {type MouseEvent, useEffect, useLayoutEffect, useRef} from "react";
 import {useTranslation} from "react-i18next";
 import {useApp} from "../AppContext";
 import {LOGO, NAV_PAGES, PARENTS} from "../data/site";
@@ -16,10 +16,46 @@ interface NavBarProps {
 
 export function NavBar({scrolled, menuOpen, animated, onMenu, onMode, onMotion}: NavBarProps) {
     const {t, i18n} = useTranslation();
-    const {mode, page} = useApp();
+    const {mode, page, scroller} = useApp();
     const linksRef = useRef<HTMLElement>(null);
+    const menuRef = useRef<HTMLDivElement>(null);
+    const burgerRef = useRef<HTMLButtonElement>(null);
     const active = PARENTS[page] ?? page;
     const language = i18n.resolvedLanguage ?? "fr";
+
+    useEffect(() => {
+        const menu = menuRef.current;
+        const burger = burgerRef.current;
+        if (!menuOpen || !menu || !burger) {
+            return;
+        }
+        menu.querySelector("a")?.focus({preventScroll: true});
+        return () => {
+            if (menu.contains(document.activeElement) || document.activeElement === document.body) {
+                (burger.offsetWidth ? burger : scroller)?.focus({preventScroll: true});
+            }
+        };
+    }, [menuOpen, scroller]);
+
+    useEffect(() => {
+        const burger = burgerRef.current;
+        if (!menuOpen || !burger) {
+            return;
+        }
+        const observer = new ResizeObserver(() => {
+            if (!burger.offsetWidth) {
+                onMenu(false);
+            }
+        });
+        observer.observe(burger);
+        return () => observer.disconnect();
+    }, [menuOpen, onMenu]);
+
+    const closeOnLink = (e: MouseEvent): void => {
+        if ((e.target as Element).closest("a")) {
+            onMenu(false);
+        }
+    };
 
     useLayoutEffect(() => {
         const links = linksRef.current;
@@ -44,13 +80,13 @@ export function NavBar({scrolled, menuOpen, animated, onMenu, onMode, onMotion}:
 
     return (
         <>
-            <div aria-label={t("nav.menu")} className="cz-menu">
+            <div aria-label={t("nav.menu")} className="cz-menu" ref={menuRef} onClick={closeOnLink}>
                 <Go current={page === "accueil"} index={0} page="accueil">{t("nav.home")}</Go>
                 {NAV_PAGES.map((id, i) => (
                     <Go current={active === id} index={i + 1} key={id} page={id}>{t(`pages.${id}`)}</Go>
                 ))}
             </div>
-            <header className={scrolled ? "cz-nav cz-scrolled" : "cz-nav"}>
+            <header className={scrolled ? "cz-nav cz-scrolled" : "cz-nav"} onClick={closeOnLink}>
                 <Go className="cz-brand" label={t("nav.homeLabel")} page="accueil">
                     <img alt="" className="cz-on-dark" src={LOGO.onDark}/>
                     <img alt="" className="cz-on-light" src={LOGO.onLight}/>
@@ -87,7 +123,7 @@ export function NavBar({scrolled, menuOpen, animated, onMenu, onMode, onMotion}:
                         </svg>
                     </button>
                     <button aria-expanded={menuOpen} aria-label={t("nav.menu")} className="cz-tool cz-burger"
-                            type="button" onClick={() => onMenu(!menuOpen)}>
+                            ref={burgerRef} type="button" onClick={() => onMenu(!menuOpen)}>
                         <i/><i/>
                     </button>
                 </div>

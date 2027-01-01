@@ -1,10 +1,11 @@
 import {type ReactNode, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from "react";
 import {useTranslation} from "react-i18next";
-import {useLocation} from "react-router-dom";
+import {NavigationType, useLocation, useNavigationType} from "react-router-dom";
 import {AppContext, type AppState} from "./AppContext";
 import {Footer} from "./components/Footer";
 import {NavBar} from "./components/NavBar";
 import {NAME, pageFromPath} from "./data/site";
+import {usePageMeta} from "./hooks/usePageMeta";
 import {usePageMotion} from "./hooks/usePageMotion";
 import {useSmoothWheel} from "./hooks/useSmoothWheel";
 import {detectLowEnd, type MotionChoice, readMotion, storeMotion} from "./motion";
@@ -72,11 +73,17 @@ export function App() {
     const starsRef = useRef<HTMLCanvasElement>(null);
     const pageRef = useRef<HTMLDivElement>(null);
     const progressRef = useRef<HTMLDivElement>(null);
+    const navigationType = useNavigationType();
+    const previous = useRef(location);
+    const focused = useRef(shown);
+    const positions = useRef(new Map<string, number>());
     const modeRef = useRef(mode);
     const motionRef = useRef(motion);
     const page = pageFromPath(shown);
     const label = t(`pages.${page}`);
     const Page = PAGES[page];
+
+    usePageMeta(page, t("meta.description"));
 
     useEffect(() => {
         const root = rootRef.current;
@@ -109,6 +116,7 @@ export function App() {
 
     useEffect(() => {
         if (location.pathname === shown) {
+            setPhase((current) => current === "out" ? "idle" : current);
             return;
         }
         setMenuOpen(false);
@@ -130,13 +138,43 @@ export function App() {
     }, [location.pathname, shown, reduced, sky]);
 
     useLayoutEffect(() => {
-        if (scroller) {
-            scroller.scrollTop = 0;
+        const before = previous.current;
+        previous.current = location;
+        if (scroller && before.key !== location.key && before.pathname === shown) {
+            positions.current.set(before.key, scroller.scrollTop);
         }
+    }, [location]);
+
+    useLayoutEffect(() => {
+        if (scroller) {
+            const saved = navigationType === NavigationType.Pop ? positions.current.get(location.key) : undefined;
+            scroller.scrollTop = saved ?? 0;
+        }
+    }, [shown, scroller]);
+
+    useLayoutEffect(() => {
         sky?.setPage(page, "");
         const frame = requestAnimationFrame(() => setPhase("idle"));
         return () => cancelAnimationFrame(frame);
-    }, [page, shown, sky, scroller]);
+    }, [page, shown, sky]);
+
+    useEffect(() => {
+        if (document.activeElement === document.body) {
+            scroller?.focus({preventScroll: true});
+        }
+    }, [scroller]);
+
+    useEffect(() => {
+        if (focused.current === shown) {
+            return;
+        }
+        focused.current = shown;
+        const title = pageRef.current?.querySelector("h1");
+        if (title) {
+            title.tabIndex = -1;
+            title.focus({preventScroll: true});
+        }
+    }, [shown]);
 
     useEffect(() => {
         sky?.setLabel(label);
@@ -146,14 +184,18 @@ export function App() {
         document.title = `${label} - ${NAME}`;
     }, [label]);
 
-    useEffect(() => {
-        modeRef.current = mode;
-        sky?.setMode(mode);
+    const onMode = useCallback((next: Mode) => {
+        setMode(next);
         try {
-            window.localStorage.setItem(MODE_KEY, mode);
+            window.localStorage.setItem(MODE_KEY, next);
         } catch (_error) {
             return;
         }
+    }, []);
+
+    useEffect(() => {
+        modeRef.current = mode;
+        sky?.setMode(mode);
     }, [sky, mode]);
 
     useEffect(() => {
@@ -185,7 +227,7 @@ export function App() {
                     <canvas className="cz-neb" ref={nebulaRef}/>
                     <canvas className="cz-stars" ref={starsRef}/>
                 </div>
-                <div className="cz-scroll" ref={setScroller}>
+                <div className="cz-scroll" inert={menuOpen} ref={setScroller} tabIndex={-1}>
                     <main className="cz-main">
                         <div className={pageClass} data-page={page} key={shown} ref={pageRef}>
                             <Page/>
@@ -193,7 +235,7 @@ export function App() {
                     </main>
                     <Footer/>
                 </div>
-                <NavBar animated={!reduced} menuOpen={menuOpen} onMenu={setMenuOpen} onMode={setMode} onMotion={onMotion}
+                <NavBar animated={!reduced} menuOpen={menuOpen} onMenu={setMenuOpen} onMode={onMode} onMotion={onMotion}
                         scrolled={scrolled}/>
                 <div aria-hidden="true" className="cz-progress" ref={progressRef}><i/></div>
             </div>

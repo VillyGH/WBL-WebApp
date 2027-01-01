@@ -31,6 +31,24 @@ test.describe("contact", () => {
         expect(formspree.requests).toHaveLength(0);
     });
 
+    for (const email of ["o'brien@exemple.com", "a!#$%&*/=?^{}~@exemple.com", "rené@exemple.com", "info@éxemple.com"]) {
+        test(`E2E-CONTACT-10 accepts ${email}`, async ({page, formspree}) => {
+            await fillForm(page, {...VALID_MESSAGE, email});
+            await send(page).click();
+            await expect(page.locator(".cz-ok")).toBeVisible();
+            expect(formspree.requests).toHaveLength(1);
+        });
+    }
+
+    for (const email of ["a@b", "a b@exemple.com", "a@@exemple.com", "@exemple.com", "a@exemple..com", "a@-exemple.com"]) {
+        test(`E2E-CONTACT-11 refuses ${email}`, async ({page, formspree}) => {
+            await fillForm(page, {...VALID_MESSAGE, email});
+            await send(page).click();
+            await expect(field(page, "email")).toHaveAttribute("aria-invalid", "true");
+            expect(formspree.requests).toHaveLength(0);
+        });
+    }
+
     test("E2E-CONTACT-02 invalid email only", async ({page, formspree}) => {
         await fillForm(page, {...VALID_MESSAGE, email: "pas-un-courriel"});
         await send(page).click();

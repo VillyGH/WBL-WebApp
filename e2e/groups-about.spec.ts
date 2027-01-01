@@ -49,3 +49,22 @@ test.describe("about", () => {
         await expect(page.getByRole("list", {name: tr("fr", "about.skills")}).first().getByRole("listitem").first()).toBeVisible();
     });
 });
+
+test.describe("groups timeline axis", () => {
+    for (const year of [2027, 2028, 2029, 2030, 2033, 2040]) {
+        test(`E2E-GRP-02 year labels do not overlap on mobile in ${year}`, async ({page}) => {
+            await page.clock.setFixedTime(new Date(`${year}-01-02T12:00:00`));
+            await page.setViewportSize({width: 375, height: 812});
+            await page.goto("/groupes");
+            const labels = page.locator(".cz-gaxis span");
+            await expect(labels.last()).toHaveText(String(year));
+            const boxes = await labels.evaluateAll((spans) => spans.map((span) => {
+                const {left, right} = span.getBoundingClientRect();
+                return {left, right};
+            }));
+            for (let index = 1; index < boxes.length; index += 1) {
+                expect(boxes[index].left).toBeGreaterThanOrEqual(boxes[index - 1].right);
+            }
+        });
+    }
+});

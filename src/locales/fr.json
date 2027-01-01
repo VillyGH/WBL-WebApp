@@ -17,6 +17,9 @@
     "lang": "English version",
     "langShort": "EN"
   },
+  "meta": {
+    "description": "Portfolio de William Blanchet Lafrenière regroupant ses projets, expériences et études en informatique."
+  },
   "pages": {
     "accueil": "Accueil",
     "projets": "Projets",
@@ -110,8 +113,7 @@
       "title": "Projet FlapEEG",
       "award": "Prix « Coup de cœur du public » — CIA ULaval, 2025",
       "video": "Démo de FlapEEG",
-      "game": "Aperçu du jeu",
-      "file": "FlapEEG (Windows)"
+      "game": "Aperçu du jeu"
     },
     "factionwar": {
       "title": "Projet FactionWar",

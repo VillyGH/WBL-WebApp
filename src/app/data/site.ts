@@ -172,7 +172,6 @@ export const FEATURED = ["progressul", "skyjo", "flapeeg"];
 export const MEDIA = {
     flapeegDemo,
     flapeegGame: "/game/index.html",
-    flapeegDownload: "/game/flapeeg.exe",
     factionwarSettings,
     factionwarGame,
     factionwarDownload: "https://gitlab.com/glo2004-ift2007/H24-IFT-Equipe1/-/raw/remise_5/equipe01.jar",
